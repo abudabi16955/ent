@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
@@ -18,7 +19,7 @@ type SelfServicePackage struct {
 func (SelfServicePackage) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("tenant", Tenant.Type).Ref("packages").Unique(),
-		edge.To("tasks", Task.Type),
+		edge.To("tasks", Task.Type).Annotations(entsql.Annotation{OnDelete: entsql.Restrict}),
 	}
 }
 

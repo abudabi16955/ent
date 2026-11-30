@@ -1056,7 +1056,7 @@ var (
 				Symbol:     "tasks_self_service_packages_tasks",
 				Columns:    []*schema.Column{TasksColumns[97]},
 				RefColumns: []*schema.Column{SelfServicePackagesColumns[0]},
-				OnDelete:   schema.SetNull,
+				OnDelete:   schema.Restrict,
 			},
 		},
 		Indexes: []*schema.Index{
