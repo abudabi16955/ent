@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/open-uem/ent/predicate"
 	"github.com/open-uem/ent/selfservicepackage"
+	"github.com/open-uem/ent/tenant"
 )
 
 // SelfServicePackageUpdate is the builder for updating SelfServicePackage entities.
@@ -279,9 +280,34 @@ func (sspu *SelfServicePackageUpdate) SetUpdatedAt(t time.Time) *SelfServicePack
 	return sspu
 }
 
+// SetTenantID sets the "tenant" edge to the Tenant entity by ID.
+func (sspu *SelfServicePackageUpdate) SetTenantID(id int) *SelfServicePackageUpdate {
+	sspu.mutation.SetTenantID(id)
+	return sspu
+}
+
+// SetNillableTenantID sets the "tenant" edge to the Tenant entity by ID if the given value is not nil.
+func (sspu *SelfServicePackageUpdate) SetNillableTenantID(id *int) *SelfServicePackageUpdate {
+	if id != nil {
+		sspu = sspu.SetTenantID(*id)
+	}
+	return sspu
+}
+
+// SetTenant sets the "tenant" edge to the Tenant entity.
+func (sspu *SelfServicePackageUpdate) SetTenant(t *Tenant) *SelfServicePackageUpdate {
+	return sspu.SetTenantID(t.ID)
+}
+
 // Mutation returns the SelfServicePackageMutation object of the builder.
 func (sspu *SelfServicePackageUpdate) Mutation() *SelfServicePackageMutation {
 	return sspu.mutation
+}
+
+// ClearTenant clears the "tenant" edge to the Tenant entity.
+func (sspu *SelfServicePackageUpdate) ClearTenant() *SelfServicePackageUpdate {
+	sspu.mutation.ClearTenant()
+	return sspu
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -431,6 +457,35 @@ func (sspu *SelfServicePackageUpdate) sqlSave(ctx context.Context) (n int, err e
 	}
 	if value, ok := sspu.mutation.UpdatedAt(); ok {
 		_spec.SetField(selfservicepackage.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if sspu.mutation.TenantCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   selfservicepackage.TenantTable,
+			Columns: []string{selfservicepackage.TenantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tenant.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := sspu.mutation.TenantIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   selfservicepackage.TenantTable,
+			Columns: []string{selfservicepackage.TenantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tenant.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(sspu.modifiers...)
 	if n, err = sqlgraph.UpdateNodes(ctx, sspu.driver, _spec); err != nil {
@@ -704,9 +759,34 @@ func (sspuo *SelfServicePackageUpdateOne) SetUpdatedAt(t time.Time) *SelfService
 	return sspuo
 }
 
+// SetTenantID sets the "tenant" edge to the Tenant entity by ID.
+func (sspuo *SelfServicePackageUpdateOne) SetTenantID(id int) *SelfServicePackageUpdateOne {
+	sspuo.mutation.SetTenantID(id)
+	return sspuo
+}
+
+// SetNillableTenantID sets the "tenant" edge to the Tenant entity by ID if the given value is not nil.
+func (sspuo *SelfServicePackageUpdateOne) SetNillableTenantID(id *int) *SelfServicePackageUpdateOne {
+	if id != nil {
+		sspuo = sspuo.SetTenantID(*id)
+	}
+	return sspuo
+}
+
+// SetTenant sets the "tenant" edge to the Tenant entity.
+func (sspuo *SelfServicePackageUpdateOne) SetTenant(t *Tenant) *SelfServicePackageUpdateOne {
+	return sspuo.SetTenantID(t.ID)
+}
+
 // Mutation returns the SelfServicePackageMutation object of the builder.
 func (sspuo *SelfServicePackageUpdateOne) Mutation() *SelfServicePackageMutation {
 	return sspuo.mutation
+}
+
+// ClearTenant clears the "tenant" edge to the Tenant entity.
+func (sspuo *SelfServicePackageUpdateOne) ClearTenant() *SelfServicePackageUpdateOne {
+	sspuo.mutation.ClearTenant()
+	return sspuo
 }
 
 // Where appends a list predicates to the SelfServicePackageUpdate builder.
@@ -886,6 +966,35 @@ func (sspuo *SelfServicePackageUpdateOne) sqlSave(ctx context.Context) (_node *S
 	}
 	if value, ok := sspuo.mutation.UpdatedAt(); ok {
 		_spec.SetField(selfservicepackage.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if sspuo.mutation.TenantCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   selfservicepackage.TenantTable,
+			Columns: []string{selfservicepackage.TenantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tenant.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := sspuo.mutation.TenantIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   selfservicepackage.TenantTable,
+			Columns: []string{selfservicepackage.TenantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tenant.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(sspuo.modifiers...)
 	_node = &SelfServicePackage{config: sspuo.config}

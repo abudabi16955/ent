@@ -11,10 +11,12 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 	"github.com/open-uem/ent/netbirdsettings"
 	"github.com/open-uem/ent/orgmetadata"
 	"github.com/open-uem/ent/profile"
 	"github.com/open-uem/ent/rustdesk"
+	"github.com/open-uem/ent/selfservicepackage"
 	"github.com/open-uem/ent/settings"
 	"github.com/open-uem/ent/site"
 	"github.com/open-uem/ent/tag"
@@ -196,6 +198,21 @@ func (tc *TenantCreate) AddProfiles(p ...*Profile) *TenantCreate {
 		ids[i] = p[i].ID
 	}
 	return tc.AddProfileIDs(ids...)
+}
+
+// AddPackageIDs adds the "packages" edge to the SelfServicePackage entity by IDs.
+func (tc *TenantCreate) AddPackageIDs(ids ...uuid.UUID) *TenantCreate {
+	tc.mutation.AddPackageIDs(ids...)
+	return tc
+}
+
+// AddPackages adds the "packages" edges to the SelfServicePackage entity.
+func (tc *TenantCreate) AddPackages(s ...*SelfServicePackage) *TenantCreate {
+	ids := make([]uuid.UUID, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return tc.AddPackageIDs(ids...)
 }
 
 // Mutation returns the TenantMutation object of the builder.
@@ -394,6 +411,22 @@ func (tc *TenantCreate) createSpec() (*Tenant, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := tc.mutation.PackagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   tenant.PackagesTable,
+			Columns: []string{tenant.PackagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

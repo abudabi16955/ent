@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 )
@@ -11,6 +12,13 @@ import (
 // SelfServicePackage holds the schema definition for the SelfServicePackage entity.
 type SelfServicePackage struct {
 	ent.Schema
+}
+
+// Edges of the SelfServicePackage.
+func (SelfServicePackage) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.From("tenant", Tenant.Type).Ref("packages").Unique(),
+	}
 }
 
 // Fields of the SelfServicePackage.

@@ -4890,6 +4890,22 @@ func (c *SelfServicePackageClient) GetX(ctx context.Context, id uuid.UUID) *Self
 	return obj
 }
 
+// QueryTenant queries the tenant edge of a SelfServicePackage.
+func (c *SelfServicePackageClient) QueryTenant(ssp *SelfServicePackage) *TenantQuery {
+	query := (&TenantClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := ssp.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(selfservicepackage.Table, selfservicepackage.FieldID, id),
+			sqlgraph.To(tenant.Table, tenant.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, selfservicepackage.TenantTable, selfservicepackage.TenantColumn),
+		)
+		fromV = sqlgraph.Neighbors(ssp.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *SelfServicePackageClient) Hooks() []Hook {
 	return c.hooks.SelfServicePackage
@@ -6746,6 +6762,22 @@ func (c *TenantClient) QueryProfiles(t *Tenant) *ProfileQuery {
 			sqlgraph.From(tenant.Table, tenant.FieldID, id),
 			sqlgraph.To(profile.Table, profile.FieldID),
 			sqlgraph.Edge(sqlgraph.M2M, false, tenant.ProfilesTable, tenant.ProfilesPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(t.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryPackages queries the packages edge of a Tenant.
+func (c *TenantClient) QueryPackages(t *Tenant) *SelfServicePackageQuery {
+	query := (&SelfServicePackageClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := t.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(tenant.Table, tenant.FieldID, id),
+			sqlgraph.To(selfservicepackage.Table, selfservicepackage.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, tenant.PackagesTable, tenant.PackagesColumn),
 		)
 		fromV = sqlgraph.Neighbors(t.driver.Dialect(), step)
 		return fromV, nil

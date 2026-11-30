@@ -676,12 +676,21 @@ var (
 		{Name: "enabled", Type: field.TypeBool, Default: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "tenant_packages", Type: field.TypeInt, Nullable: true},
 	}
 	// SelfServicePackagesTable holds the schema information for the "self_service_packages" table.
 	SelfServicePackagesTable = &schema.Table{
 		Name:       "self_service_packages",
 		Columns:    SelfServicePackagesColumns,
 		PrimaryKey: []*schema.Column{SelfServicePackagesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "self_service_packages_tenants_packages",
+				Columns:    []*schema.Column{SelfServicePackagesColumns[16]},
+				RefColumns: []*schema.Column{TenantsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
 	}
 	// ServersColumns holds the columns for the "servers" table.
 	ServersColumns = []*schema.Column{
@@ -1401,6 +1410,7 @@ func init() {
 	ProfileIssuesTable.ForeignKeys[0].RefTable = ProfilesTable
 	ProfileIssuesTable.ForeignKeys[1].RefTable = AgentsTable
 	RecoveryCodesTable.ForeignKeys[0].RefTable = UsersTable
+	SelfServicePackagesTable.ForeignKeys[0].RefTable = TenantsTable
 	SessionsTable.ForeignKeys[0].RefTable = UsersTable
 	SettingsTable.ForeignKeys[0].RefTable = TagsTable
 	SettingsTable.ForeignKeys[1].RefTable = TenantsTable
