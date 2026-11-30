@@ -9,7 +9,9 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/google/uuid"
 	"github.com/open-uem/ent/profile"
+	"github.com/open-uem/ent/selfservicepackage"
 	"github.com/open-uem/ent/task"
 )
 
@@ -210,9 +212,10 @@ type Task struct {
 	Timeout int `json:"timeout,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the TaskQuery when eager-loading is set.
-	Edges         TaskEdges `json:"edges"`
-	profile_tasks *int
-	selectValues  sql.SelectValues
+	Edges                      TaskEdges `json:"edges"`
+	profile_tasks              *int
+	self_service_package_tasks *uuid.UUID
+	selectValues               sql.SelectValues
 }
 
 // TaskEdges holds the relations/edges for other nodes in the graph.
@@ -221,11 +224,13 @@ type TaskEdges struct {
 	Tags []*Tag `json:"tags,omitempty"`
 	// Profile holds the value of the profile edge.
 	Profile *Profile `json:"profile,omitempty"`
+	// SelfServicePackage holds the value of the self_service_package edge.
+	SelfServicePackage *SelfServicePackage `json:"self_service_package,omitempty"`
 	// Reports holds the value of the reports edge.
 	Reports []*TaskReport `json:"reports,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // TagsOrErr returns the Tags value or an error if the edge
@@ -248,10 +253,21 @@ func (e TaskEdges) ProfileOrErr() (*Profile, error) {
 	return nil, &NotLoadedError{edge: "profile"}
 }
 
+// SelfServicePackageOrErr returns the SelfServicePackage value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e TaskEdges) SelfServicePackageOrErr() (*SelfServicePackage, error) {
+	if e.SelfServicePackage != nil {
+		return e.SelfServicePackage, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: selfservicepackage.Label}
+	}
+	return nil, &NotLoadedError{edge: "self_service_package"}
+}
+
 // ReportsOrErr returns the Reports value or an error if the edge
 // was not loaded in eager-loading.
 func (e TaskEdges) ReportsOrErr() ([]*TaskReport, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[3] {
 		return e.Reports, nil
 	}
 	return nil, &NotLoadedError{edge: "reports"}
@@ -272,6 +288,8 @@ func (*Task) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullTime)
 		case task.ForeignKeys[0]: // profile_tasks
 			values[i] = new(sql.NullInt64)
+		case task.ForeignKeys[1]: // self_service_package_tasks
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -870,6 +888,13 @@ func (t *Task) assignValues(columns []string, values []any) error {
 				t.profile_tasks = new(int)
 				*t.profile_tasks = int(value.Int64)
 			}
+		case task.ForeignKeys[1]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field self_service_package_tasks", values[i])
+			} else if value.Valid {
+				t.self_service_package_tasks = new(uuid.UUID)
+				*t.self_service_package_tasks = *value.S.(*uuid.UUID)
+			}
 		default:
 			t.selectValues.Set(columns[i], values[i])
 		}
@@ -891,6 +916,11 @@ func (t *Task) QueryTags() *TagQuery {
 // QueryProfile queries the "profile" edge of the Task entity.
 func (t *Task) QueryProfile() *ProfileQuery {
 	return NewTaskClient(t.config).QueryProfile(t)
+}
+
+// QuerySelfServicePackage queries the "self_service_package" edge of the Task entity.
+func (t *Task) QuerySelfServicePackage() *SelfServicePackageQuery {
+	return NewTaskClient(t.config).QuerySelfServicePackage(t)
 }
 
 // QueryReports queries the "reports" edge of the Task entity.

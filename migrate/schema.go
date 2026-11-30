@@ -1038,6 +1038,7 @@ var (
 		{Name: "package_brew_type", Type: field.TypeString, Nullable: true, Default: ""},
 		{Name: "timeout", Type: field.TypeInt, Nullable: true, Default: 0},
 		{Name: "profile_tasks", Type: field.TypeInt, Nullable: true},
+		{Name: "self_service_package_tasks", Type: field.TypeUUID, Nullable: true},
 	}
 	// TasksTable holds the schema information for the "tasks" table.
 	TasksTable = &schema.Table{
@@ -1050,6 +1051,19 @@ var (
 				Columns:    []*schema.Column{TasksColumns[96]},
 				RefColumns: []*schema.Column{ProfilesColumns[0]},
 				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "tasks_self_service_packages_tasks",
+				Columns:    []*schema.Column{TasksColumns[97]},
+				RefColumns: []*schema.Column{SelfServicePackagesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "task_profile_tasks_self_service_package_tasks",
+				Unique:  true,
+				Columns: []*schema.Column{TasksColumns[96], TasksColumns[97]},
 			},
 		},
 	}
@@ -1421,6 +1435,7 @@ func init() {
 	TagsTable.ForeignKeys[1].RefTable = TasksTable
 	TagsTable.ForeignKeys[2].RefTable = TenantsTable
 	TasksTable.ForeignKeys[0].RefTable = ProfilesTable
+	TasksTable.ForeignKeys[1].RefTable = SelfServicePackagesTable
 	TaskReportsTable.ForeignKeys[0].RefTable = ProfileIssuesTable
 	TaskReportsTable.ForeignKeys[1].RefTable = TasksTable
 	TenantsTable.ForeignKeys[0].RefTable = NetbirdSettingsTable

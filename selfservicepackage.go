@@ -60,9 +60,11 @@ type SelfServicePackage struct {
 type SelfServicePackageEdges struct {
 	// Tenant holds the value of the tenant edge.
 	Tenant *Tenant `json:"tenant,omitempty"`
+	// Tasks holds the value of the tasks edge.
+	Tasks []*Task `json:"tasks,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // TenantOrErr returns the Tenant value or an error if the edge
@@ -74,6 +76,15 @@ func (e SelfServicePackageEdges) TenantOrErr() (*Tenant, error) {
 		return nil, &NotFoundError{label: tenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
+}
+
+// TasksOrErr returns the Tasks value or an error if the edge
+// was not loaded in eager-loading.
+func (e SelfServicePackageEdges) TasksOrErr() ([]*Task, error) {
+	if e.loadedTypes[1] {
+		return e.Tasks, nil
+	}
+	return nil, &NotLoadedError{edge: "tasks"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -225,6 +236,11 @@ func (ssp *SelfServicePackage) Value(name string) (ent.Value, error) {
 // QueryTenant queries the "tenant" edge of the SelfServicePackage entity.
 func (ssp *SelfServicePackage) QueryTenant() *TenantQuery {
 	return NewSelfServicePackageClient(ssp.config).QueryTenant(ssp)
+}
+
+// QueryTasks queries the "tasks" edge of the SelfServicePackage entity.
+func (ssp *SelfServicePackage) QueryTasks() *TaskQuery {
+	return NewSelfServicePackageClient(ssp.config).QueryTasks(ssp)
 }
 
 // Update returns a builder for updating this SelfServicePackage.

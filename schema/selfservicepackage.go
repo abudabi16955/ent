@@ -18,6 +18,7 @@ type SelfServicePackage struct {
 func (SelfServicePackage) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("tenant", Tenant.Type).Ref("packages").Unique(),
+		edge.To("tasks", Task.Type),
 	}
 }
 

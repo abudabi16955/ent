@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/open-uem/ent/predicate"
 	"github.com/open-uem/ent/selfservicepackage"
+	"github.com/open-uem/ent/task"
 	"github.com/open-uem/ent/tenant"
 )
 
@@ -299,6 +300,21 @@ func (sspu *SelfServicePackageUpdate) SetTenant(t *Tenant) *SelfServicePackageUp
 	return sspu.SetTenantID(t.ID)
 }
 
+// AddTaskIDs adds the "tasks" edge to the Task entity by IDs.
+func (sspu *SelfServicePackageUpdate) AddTaskIDs(ids ...int) *SelfServicePackageUpdate {
+	sspu.mutation.AddTaskIDs(ids...)
+	return sspu
+}
+
+// AddTasks adds the "tasks" edges to the Task entity.
+func (sspu *SelfServicePackageUpdate) AddTasks(t ...*Task) *SelfServicePackageUpdate {
+	ids := make([]int, len(t))
+	for i := range t {
+		ids[i] = t[i].ID
+	}
+	return sspu.AddTaskIDs(ids...)
+}
+
 // Mutation returns the SelfServicePackageMutation object of the builder.
 func (sspu *SelfServicePackageUpdate) Mutation() *SelfServicePackageMutation {
 	return sspu.mutation
@@ -308,6 +324,27 @@ func (sspu *SelfServicePackageUpdate) Mutation() *SelfServicePackageMutation {
 func (sspu *SelfServicePackageUpdate) ClearTenant() *SelfServicePackageUpdate {
 	sspu.mutation.ClearTenant()
 	return sspu
+}
+
+// ClearTasks clears all "tasks" edges to the Task entity.
+func (sspu *SelfServicePackageUpdate) ClearTasks() *SelfServicePackageUpdate {
+	sspu.mutation.ClearTasks()
+	return sspu
+}
+
+// RemoveTaskIDs removes the "tasks" edge to Task entities by IDs.
+func (sspu *SelfServicePackageUpdate) RemoveTaskIDs(ids ...int) *SelfServicePackageUpdate {
+	sspu.mutation.RemoveTaskIDs(ids...)
+	return sspu
+}
+
+// RemoveTasks removes "tasks" edges to Task entities.
+func (sspu *SelfServicePackageUpdate) RemoveTasks(t ...*Task) *SelfServicePackageUpdate {
+	ids := make([]int, len(t))
+	for i := range t {
+		ids[i] = t[i].ID
+	}
+	return sspu.RemoveTaskIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -480,6 +517,51 @@ func (sspu *SelfServicePackageUpdate) sqlSave(ctx context.Context) (n int, err e
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(tenant.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if sspu.mutation.TasksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   selfservicepackage.TasksTable,
+			Columns: []string{selfservicepackage.TasksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := sspu.mutation.RemovedTasksIDs(); len(nodes) > 0 && !sspu.mutation.TasksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   selfservicepackage.TasksTable,
+			Columns: []string{selfservicepackage.TasksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := sspu.mutation.TasksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   selfservicepackage.TasksTable,
+			Columns: []string{selfservicepackage.TasksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -778,6 +860,21 @@ func (sspuo *SelfServicePackageUpdateOne) SetTenant(t *Tenant) *SelfServicePacka
 	return sspuo.SetTenantID(t.ID)
 }
 
+// AddTaskIDs adds the "tasks" edge to the Task entity by IDs.
+func (sspuo *SelfServicePackageUpdateOne) AddTaskIDs(ids ...int) *SelfServicePackageUpdateOne {
+	sspuo.mutation.AddTaskIDs(ids...)
+	return sspuo
+}
+
+// AddTasks adds the "tasks" edges to the Task entity.
+func (sspuo *SelfServicePackageUpdateOne) AddTasks(t ...*Task) *SelfServicePackageUpdateOne {
+	ids := make([]int, len(t))
+	for i := range t {
+		ids[i] = t[i].ID
+	}
+	return sspuo.AddTaskIDs(ids...)
+}
+
 // Mutation returns the SelfServicePackageMutation object of the builder.
 func (sspuo *SelfServicePackageUpdateOne) Mutation() *SelfServicePackageMutation {
 	return sspuo.mutation
@@ -787,6 +884,27 @@ func (sspuo *SelfServicePackageUpdateOne) Mutation() *SelfServicePackageMutation
 func (sspuo *SelfServicePackageUpdateOne) ClearTenant() *SelfServicePackageUpdateOne {
 	sspuo.mutation.ClearTenant()
 	return sspuo
+}
+
+// ClearTasks clears all "tasks" edges to the Task entity.
+func (sspuo *SelfServicePackageUpdateOne) ClearTasks() *SelfServicePackageUpdateOne {
+	sspuo.mutation.ClearTasks()
+	return sspuo
+}
+
+// RemoveTaskIDs removes the "tasks" edge to Task entities by IDs.
+func (sspuo *SelfServicePackageUpdateOne) RemoveTaskIDs(ids ...int) *SelfServicePackageUpdateOne {
+	sspuo.mutation.RemoveTaskIDs(ids...)
+	return sspuo
+}
+
+// RemoveTasks removes "tasks" edges to Task entities.
+func (sspuo *SelfServicePackageUpdateOne) RemoveTasks(t ...*Task) *SelfServicePackageUpdateOne {
+	ids := make([]int, len(t))
+	for i := range t {
+		ids[i] = t[i].ID
+	}
+	return sspuo.RemoveTaskIDs(ids...)
 }
 
 // Where appends a list predicates to the SelfServicePackageUpdate builder.
@@ -989,6 +1107,51 @@ func (sspuo *SelfServicePackageUpdateOne) sqlSave(ctx context.Context) (_node *S
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(tenant.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if sspuo.mutation.TasksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   selfservicepackage.TasksTable,
+			Columns: []string{selfservicepackage.TasksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := sspuo.mutation.RemovedTasksIDs(); len(nodes) > 0 && !sspuo.mutation.TasksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   selfservicepackage.TasksTable,
+			Columns: []string{selfservicepackage.TasksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := sspuo.mutation.TasksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   selfservicepackage.TasksTable,
+			Columns: []string{selfservicepackage.TasksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

@@ -5596,6 +5596,29 @@ func HasProfileWith(preds ...predicate.Profile) predicate.Task {
 	})
 }
 
+// HasSelfServicePackage applies the HasEdge predicate on the "self_service_package" edge.
+func HasSelfServicePackage() predicate.Task {
+	return predicate.Task(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, SelfServicePackageTable, SelfServicePackageColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasSelfServicePackageWith applies the HasEdge predicate on the "self_service_package" edge with a given conditions (other predicates).
+func HasSelfServicePackageWith(preds ...predicate.SelfServicePackage) predicate.Task {
+	return predicate.Task(func(s *sql.Selector) {
+		step := newSelfServicePackageStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasReports applies the HasEdge predicate on the "reports" edge.
 func HasReports() predicate.Task {
 	return predicate.Task(func(s *sql.Selector) {
