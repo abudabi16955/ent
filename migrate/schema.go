@@ -676,12 +676,21 @@ var (
 		{Name: "enabled", Type: field.TypeBool, Default: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "tenant_packages", Type: field.TypeInt, Nullable: true},
 	}
 	// SelfServicePackagesTable holds the schema information for the "self_service_packages" table.
 	SelfServicePackagesTable = &schema.Table{
 		Name:       "self_service_packages",
 		Columns:    SelfServicePackagesColumns,
 		PrimaryKey: []*schema.Column{SelfServicePackagesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "self_service_packages_tenants_packages",
+				Columns:    []*schema.Column{SelfServicePackagesColumns[16]},
+				RefColumns: []*schema.Column{TenantsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
 	}
 	// ServersColumns holds the columns for the "servers" table.
 	ServersColumns = []*schema.Column{
@@ -1029,6 +1038,7 @@ var (
 		{Name: "package_brew_type", Type: field.TypeString, Nullable: true, Default: ""},
 		{Name: "timeout", Type: field.TypeInt, Nullable: true, Default: 0},
 		{Name: "profile_tasks", Type: field.TypeInt, Nullable: true},
+		{Name: "self_service_package_tasks", Type: field.TypeUUID, Nullable: true},
 	}
 	// TasksTable holds the schema information for the "tasks" table.
 	TasksTable = &schema.Table{
@@ -1041,6 +1051,19 @@ var (
 				Columns:    []*schema.Column{TasksColumns[96]},
 				RefColumns: []*schema.Column{ProfilesColumns[0]},
 				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "tasks_self_service_packages_tasks",
+				Columns:    []*schema.Column{TasksColumns[97]},
+				RefColumns: []*schema.Column{SelfServicePackagesColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "task_profile_tasks_self_service_package_tasks",
+				Unique:  true,
+				Columns: []*schema.Column{TasksColumns[96], TasksColumns[97]},
 			},
 		},
 	}
@@ -1401,6 +1424,7 @@ func init() {
 	ProfileIssuesTable.ForeignKeys[0].RefTable = ProfilesTable
 	ProfileIssuesTable.ForeignKeys[1].RefTable = AgentsTable
 	RecoveryCodesTable.ForeignKeys[0].RefTable = UsersTable
+	SelfServicePackagesTable.ForeignKeys[0].RefTable = TenantsTable
 	SessionsTable.ForeignKeys[0].RefTable = UsersTable
 	SettingsTable.ForeignKeys[0].RefTable = TagsTable
 	SettingsTable.ForeignKeys[1].RefTable = TenantsTable
@@ -1411,6 +1435,7 @@ func init() {
 	TagsTable.ForeignKeys[1].RefTable = TasksTable
 	TagsTable.ForeignKeys[2].RefTable = TenantsTable
 	TasksTable.ForeignKeys[0].RefTable = ProfilesTable
+	TasksTable.ForeignKeys[1].RefTable = SelfServicePackagesTable
 	TaskReportsTable.ForeignKeys[0].RefTable = ProfileIssuesTable
 	TaskReportsTable.ForeignKeys[1].RefTable = TasksTable
 	TenantsTable.ForeignKeys[0].RefTable = NetbirdSettingsTable

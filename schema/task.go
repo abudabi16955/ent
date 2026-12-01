@@ -5,6 +5,7 @@ import (
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // Task holds the schema definition for the Task entity.
@@ -160,6 +161,16 @@ func (Task) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("tags", Tag.Type),
 		edge.From("profile", Profile.Type).Unique().Ref("tasks"),
+		edge.From("self_service_package", SelfServicePackage.Type).Unique().Ref("tasks"),
 		edge.To("reports", TaskReport.Type).Annotations(entsql.Annotation{OnDelete: entsql.Cascade}),
+	}
+}
+
+// Indexes of the Task.
+func (Task) Indexes() []ent.Index {
+	return []ent.Index{
+		// A package can be assigned to a profile at most once. Tasks unrelated to
+		// self-service packages keep a NULL package foreign key and are unaffected.
+		index.Edges("profile", "self_service_package").Unique(),
 	}
 }

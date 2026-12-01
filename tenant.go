@@ -50,9 +50,11 @@ type TenantEdges struct {
 	Netbird *NetbirdSettings `json:"netbird,omitempty"`
 	// Profiles holds the value of the profiles edge.
 	Profiles []*Profile `json:"profiles,omitempty"`
+	// Packages holds the value of the packages edge.
+	Packages []*SelfServicePackage `json:"packages,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [7]bool
+	loadedTypes [8]bool
 }
 
 // SitesOrErr returns the Sites value or an error if the edge
@@ -120,6 +122,15 @@ func (e TenantEdges) ProfilesOrErr() ([]*Profile, error) {
 		return e.Profiles, nil
 	}
 	return nil, &NotLoadedError{edge: "profiles"}
+}
+
+// PackagesOrErr returns the Packages value or an error if the edge
+// was not loaded in eager-loading.
+func (e TenantEdges) PackagesOrErr() ([]*SelfServicePackage, error) {
+	if e.loadedTypes[7] {
+		return e.Packages, nil
+	}
+	return nil, &NotLoadedError{edge: "packages"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -235,6 +246,11 @@ func (t *Tenant) QueryNetbird() *NetbirdSettingsQuery {
 // QueryProfiles queries the "profiles" edge of the Tenant entity.
 func (t *Tenant) QueryProfiles() *ProfileQuery {
 	return NewTenantClient(t.config).QueryProfiles(t)
+}
+
+// QueryPackages queries the "packages" edge of the Tenant entity.
+func (t *Tenant) QueryPackages() *SelfServicePackageQuery {
+	return NewTenantClient(t.config).QueryPackages(t)
 }
 
 // Update returns a builder for updating this Tenant.

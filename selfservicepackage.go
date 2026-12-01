@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
 	"github.com/open-uem/ent/selfservicepackage"
+	"github.com/open-uem/ent/tenant"
 )
 
 // SelfServicePackage is the model entity for the SelfServicePackage schema.
@@ -47,8 +48,43 @@ type SelfServicePackage struct {
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
-	UpdatedAt    time.Time `json:"updated_at,omitempty"`
-	selectValues sql.SelectValues
+	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// Edges holds the relations/edges for other nodes in the graph.
+	// The values are being populated by the SelfServicePackageQuery when eager-loading is set.
+	Edges           SelfServicePackageEdges `json:"edges"`
+	tenant_packages *int
+	selectValues    sql.SelectValues
+}
+
+// SelfServicePackageEdges holds the relations/edges for other nodes in the graph.
+type SelfServicePackageEdges struct {
+	// Tenant holds the value of the tenant edge.
+	Tenant *Tenant `json:"tenant,omitempty"`
+	// Tasks holds the value of the tasks edge.
+	Tasks []*Task `json:"tasks,omitempty"`
+	// loadedTypes holds the information for reporting if a
+	// type was loaded (or requested) in eager-loading or not.
+	loadedTypes [2]bool
+}
+
+// TenantOrErr returns the Tenant value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e SelfServicePackageEdges) TenantOrErr() (*Tenant, error) {
+	if e.Tenant != nil {
+		return e.Tenant, nil
+	} else if e.loadedTypes[0] {
+		return nil, &NotFoundError{label: tenant.Label}
+	}
+	return nil, &NotLoadedError{edge: "tenant"}
+}
+
+// TasksOrErr returns the Tasks value or an error if the edge
+// was not loaded in eager-loading.
+func (e SelfServicePackageEdges) TasksOrErr() ([]*Task, error) {
+	if e.loadedTypes[1] {
+		return e.Tasks, nil
+	}
+	return nil, &NotLoadedError{edge: "tasks"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -64,6 +100,8 @@ func (*SelfServicePackage) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullTime)
 		case selfservicepackage.FieldID:
 			values[i] = new(uuid.UUID)
+		case selfservicepackage.ForeignKeys[0]: // tenant_packages
+			values[i] = new(sql.NullInt64)
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -175,6 +213,13 @@ func (ssp *SelfServicePackage) assignValues(columns []string, values []any) erro
 			} else if value.Valid {
 				ssp.UpdatedAt = value.Time
 			}
+		case selfservicepackage.ForeignKeys[0]:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for edge-field tenant_packages", value)
+			} else if value.Valid {
+				ssp.tenant_packages = new(int)
+				*ssp.tenant_packages = int(value.Int64)
+			}
 		default:
 			ssp.selectValues.Set(columns[i], values[i])
 		}
@@ -186,6 +231,16 @@ func (ssp *SelfServicePackage) assignValues(columns []string, values []any) erro
 // This includes values selected through modifiers, order, etc.
 func (ssp *SelfServicePackage) Value(name string) (ent.Value, error) {
 	return ssp.selectValues.Get(name)
+}
+
+// QueryTenant queries the "tenant" edge of the SelfServicePackage entity.
+func (ssp *SelfServicePackage) QueryTenant() *TenantQuery {
+	return NewSelfServicePackageClient(ssp.config).QueryTenant(ssp)
+}
+
+// QueryTasks queries the "tasks" edge of the SelfServicePackage entity.
+func (ssp *SelfServicePackage) QueryTasks() *TaskQuery {
+	return NewSelfServicePackageClient(ssp.config).QueryTasks(ssp)
 }
 
 // Update returns a builder for updating this SelfServicePackage.

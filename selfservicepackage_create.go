@@ -14,6 +14,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/open-uem/ent/selfservicepackage"
+	"github.com/open-uem/ent/task"
+	"github.com/open-uem/ent/tenant"
 )
 
 // SelfServicePackageCreate is the builder for creating a SelfServicePackage entity.
@@ -216,6 +218,40 @@ func (sspc *SelfServicePackageCreate) SetNillableID(u *uuid.UUID) *SelfServicePa
 	return sspc
 }
 
+// SetTenantID sets the "tenant" edge to the Tenant entity by ID.
+func (sspc *SelfServicePackageCreate) SetTenantID(id int) *SelfServicePackageCreate {
+	sspc.mutation.SetTenantID(id)
+	return sspc
+}
+
+// SetNillableTenantID sets the "tenant" edge to the Tenant entity by ID if the given value is not nil.
+func (sspc *SelfServicePackageCreate) SetNillableTenantID(id *int) *SelfServicePackageCreate {
+	if id != nil {
+		sspc = sspc.SetTenantID(*id)
+	}
+	return sspc
+}
+
+// SetTenant sets the "tenant" edge to the Tenant entity.
+func (sspc *SelfServicePackageCreate) SetTenant(t *Tenant) *SelfServicePackageCreate {
+	return sspc.SetTenantID(t.ID)
+}
+
+// AddTaskIDs adds the "tasks" edge to the Task entity by IDs.
+func (sspc *SelfServicePackageCreate) AddTaskIDs(ids ...int) *SelfServicePackageCreate {
+	sspc.mutation.AddTaskIDs(ids...)
+	return sspc
+}
+
+// AddTasks adds the "tasks" edges to the Task entity.
+func (sspc *SelfServicePackageCreate) AddTasks(t ...*Task) *SelfServicePackageCreate {
+	ids := make([]int, len(t))
+	for i := range t {
+		ids[i] = t[i].ID
+	}
+	return sspc.AddTaskIDs(ids...)
+}
+
 // Mutation returns the SelfServicePackageMutation object of the builder.
 func (sspc *SelfServicePackageCreate) Mutation() *SelfServicePackageMutation {
 	return sspc.mutation
@@ -411,6 +447,39 @@ func (sspc *SelfServicePackageCreate) createSpec() (*SelfServicePackage, *sqlgra
 	if value, ok := sspc.mutation.UpdatedAt(); ok {
 		_spec.SetField(selfservicepackage.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
+	}
+	if nodes := sspc.mutation.TenantIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   selfservicepackage.TenantTable,
+			Columns: []string{selfservicepackage.TenantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tenant.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.tenant_packages = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := sspc.mutation.TasksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   selfservicepackage.TasksTable,
+			Columns: []string{selfservicepackage.TasksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
 }

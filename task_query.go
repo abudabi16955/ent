@@ -12,8 +12,10 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 	"github.com/open-uem/ent/predicate"
 	"github.com/open-uem/ent/profile"
+	"github.com/open-uem/ent/selfservicepackage"
 	"github.com/open-uem/ent/tag"
 	"github.com/open-uem/ent/task"
 	"github.com/open-uem/ent/taskreport"
@@ -22,15 +24,16 @@ import (
 // TaskQuery is the builder for querying Task entities.
 type TaskQuery struct {
 	config
-	ctx         *QueryContext
-	order       []task.OrderOption
-	inters      []Interceptor
-	predicates  []predicate.Task
-	withTags    *TagQuery
-	withProfile *ProfileQuery
-	withReports *TaskReportQuery
-	withFKs     bool
-	modifiers   []func(*sql.Selector)
+	ctx                    *QueryContext
+	order                  []task.OrderOption
+	inters                 []Interceptor
+	predicates             []predicate.Task
+	withTags               *TagQuery
+	withProfile            *ProfileQuery
+	withSelfServicePackage *SelfServicePackageQuery
+	withReports            *TaskReportQuery
+	withFKs                bool
+	modifiers              []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -104,6 +107,28 @@ func (tq *TaskQuery) QueryProfile() *ProfileQuery {
 			sqlgraph.From(task.Table, task.FieldID, selector),
 			sqlgraph.To(profile.Table, profile.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, task.ProfileTable, task.ProfileColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(tq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QuerySelfServicePackage chains the current query on the "self_service_package" edge.
+func (tq *TaskQuery) QuerySelfServicePackage() *SelfServicePackageQuery {
+	query := (&SelfServicePackageClient{config: tq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := tq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := tq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(task.Table, task.FieldID, selector),
+			sqlgraph.To(selfservicepackage.Table, selfservicepackage.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, task.SelfServicePackageTable, task.SelfServicePackageColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(tq.driver.Dialect(), step)
 		return fromU, nil
@@ -320,14 +345,15 @@ func (tq *TaskQuery) Clone() *TaskQuery {
 		return nil
 	}
 	return &TaskQuery{
-		config:      tq.config,
-		ctx:         tq.ctx.Clone(),
-		order:       append([]task.OrderOption{}, tq.order...),
-		inters:      append([]Interceptor{}, tq.inters...),
-		predicates:  append([]predicate.Task{}, tq.predicates...),
-		withTags:    tq.withTags.Clone(),
-		withProfile: tq.withProfile.Clone(),
-		withReports: tq.withReports.Clone(),
+		config:                 tq.config,
+		ctx:                    tq.ctx.Clone(),
+		order:                  append([]task.OrderOption{}, tq.order...),
+		inters:                 append([]Interceptor{}, tq.inters...),
+		predicates:             append([]predicate.Task{}, tq.predicates...),
+		withTags:               tq.withTags.Clone(),
+		withProfile:            tq.withProfile.Clone(),
+		withSelfServicePackage: tq.withSelfServicePackage.Clone(),
+		withReports:            tq.withReports.Clone(),
 		// clone intermediate query.
 		sql:       tq.sql.Clone(),
 		path:      tq.path,
@@ -354,6 +380,17 @@ func (tq *TaskQuery) WithProfile(opts ...func(*ProfileQuery)) *TaskQuery {
 		opt(query)
 	}
 	tq.withProfile = query
+	return tq
+}
+
+// WithSelfServicePackage tells the query-builder to eager-load the nodes that are connected to
+// the "self_service_package" edge. The optional arguments are used to configure the query builder of the edge.
+func (tq *TaskQuery) WithSelfServicePackage(opts ...func(*SelfServicePackageQuery)) *TaskQuery {
+	query := (&SelfServicePackageClient{config: tq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	tq.withSelfServicePackage = query
 	return tq
 }
 
@@ -447,13 +484,14 @@ func (tq *TaskQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Task, e
 		nodes       = []*Task{}
 		withFKs     = tq.withFKs
 		_spec       = tq.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [4]bool{
 			tq.withTags != nil,
 			tq.withProfile != nil,
+			tq.withSelfServicePackage != nil,
 			tq.withReports != nil,
 		}
 	)
-	if tq.withProfile != nil {
+	if tq.withProfile != nil || tq.withSelfServicePackage != nil {
 		withFKs = true
 	}
 	if withFKs {
@@ -490,6 +528,12 @@ func (tq *TaskQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Task, e
 	if query := tq.withProfile; query != nil {
 		if err := tq.loadProfile(ctx, query, nodes, nil,
 			func(n *Task, e *Profile) { n.Edges.Profile = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := tq.withSelfServicePackage; query != nil {
+		if err := tq.loadSelfServicePackage(ctx, query, nodes, nil,
+			func(n *Task, e *SelfServicePackage) { n.Edges.SelfServicePackage = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -559,6 +603,38 @@ func (tq *TaskQuery) loadProfile(ctx context.Context, query *ProfileQuery, nodes
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "profile_tasks" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (tq *TaskQuery) loadSelfServicePackage(ctx context.Context, query *SelfServicePackageQuery, nodes []*Task, init func(*Task), assign func(*Task, *SelfServicePackage)) error {
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*Task)
+	for i := range nodes {
+		if nodes[i].self_service_package_tasks == nil {
+			continue
+		}
+		fk := *nodes[i].self_service_package_tasks
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(selfservicepackage.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "self_service_package_tasks" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)

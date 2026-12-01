@@ -11,8 +11,10 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 	"github.com/open-uem/ent/predicate"
 	"github.com/open-uem/ent/profile"
+	"github.com/open-uem/ent/selfservicepackage"
 	"github.com/open-uem/ent/tag"
 	"github.com/open-uem/ent/task"
 	"github.com/open-uem/ent/taskreport"
@@ -1976,6 +1978,25 @@ func (tu *TaskUpdate) SetProfile(p *Profile) *TaskUpdate {
 	return tu.SetProfileID(p.ID)
 }
 
+// SetSelfServicePackageID sets the "self_service_package" edge to the SelfServicePackage entity by ID.
+func (tu *TaskUpdate) SetSelfServicePackageID(id uuid.UUID) *TaskUpdate {
+	tu.mutation.SetSelfServicePackageID(id)
+	return tu
+}
+
+// SetNillableSelfServicePackageID sets the "self_service_package" edge to the SelfServicePackage entity by ID if the given value is not nil.
+func (tu *TaskUpdate) SetNillableSelfServicePackageID(id *uuid.UUID) *TaskUpdate {
+	if id != nil {
+		tu = tu.SetSelfServicePackageID(*id)
+	}
+	return tu
+}
+
+// SetSelfServicePackage sets the "self_service_package" edge to the SelfServicePackage entity.
+func (tu *TaskUpdate) SetSelfServicePackage(s *SelfServicePackage) *TaskUpdate {
+	return tu.SetSelfServicePackageID(s.ID)
+}
+
 // AddReportIDs adds the "reports" edge to the TaskReport entity by IDs.
 func (tu *TaskUpdate) AddReportIDs(ids ...int) *TaskUpdate {
 	tu.mutation.AddReportIDs(ids...)
@@ -2020,6 +2041,12 @@ func (tu *TaskUpdate) RemoveTags(t ...*Tag) *TaskUpdate {
 // ClearProfile clears the "profile" edge to the Profile entity.
 func (tu *TaskUpdate) ClearProfile() *TaskUpdate {
 	tu.mutation.ClearProfile()
+	return tu
+}
+
+// ClearSelfServicePackage clears the "self_service_package" edge to the SelfServicePackage entity.
+func (tu *TaskUpdate) ClearSelfServicePackage() *TaskUpdate {
+	tu.mutation.ClearSelfServicePackage()
 	return tu
 }
 
@@ -2769,6 +2796,35 @@ func (tu *TaskUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if tu.mutation.SelfServicePackageCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   task.SelfServicePackageTable,
+			Columns: []string{task.SelfServicePackageColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := tu.mutation.SelfServicePackageIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   task.SelfServicePackageTable,
+			Columns: []string{task.SelfServicePackageColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -4787,6 +4843,25 @@ func (tuo *TaskUpdateOne) SetProfile(p *Profile) *TaskUpdateOne {
 	return tuo.SetProfileID(p.ID)
 }
 
+// SetSelfServicePackageID sets the "self_service_package" edge to the SelfServicePackage entity by ID.
+func (tuo *TaskUpdateOne) SetSelfServicePackageID(id uuid.UUID) *TaskUpdateOne {
+	tuo.mutation.SetSelfServicePackageID(id)
+	return tuo
+}
+
+// SetNillableSelfServicePackageID sets the "self_service_package" edge to the SelfServicePackage entity by ID if the given value is not nil.
+func (tuo *TaskUpdateOne) SetNillableSelfServicePackageID(id *uuid.UUID) *TaskUpdateOne {
+	if id != nil {
+		tuo = tuo.SetSelfServicePackageID(*id)
+	}
+	return tuo
+}
+
+// SetSelfServicePackage sets the "self_service_package" edge to the SelfServicePackage entity.
+func (tuo *TaskUpdateOne) SetSelfServicePackage(s *SelfServicePackage) *TaskUpdateOne {
+	return tuo.SetSelfServicePackageID(s.ID)
+}
+
 // AddReportIDs adds the "reports" edge to the TaskReport entity by IDs.
 func (tuo *TaskUpdateOne) AddReportIDs(ids ...int) *TaskUpdateOne {
 	tuo.mutation.AddReportIDs(ids...)
@@ -4831,6 +4906,12 @@ func (tuo *TaskUpdateOne) RemoveTags(t ...*Tag) *TaskUpdateOne {
 // ClearProfile clears the "profile" edge to the Profile entity.
 func (tuo *TaskUpdateOne) ClearProfile() *TaskUpdateOne {
 	tuo.mutation.ClearProfile()
+	return tuo
+}
+
+// ClearSelfServicePackage clears the "self_service_package" edge to the SelfServicePackage entity.
+func (tuo *TaskUpdateOne) ClearSelfServicePackage() *TaskUpdateOne {
+	tuo.mutation.ClearSelfServicePackage()
 	return tuo
 }
 
@@ -5610,6 +5691,35 @@ func (tuo *TaskUpdateOne) sqlSave(ctx context.Context) (_node *Task, err error) 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if tuo.mutation.SelfServicePackageCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   task.SelfServicePackageTable,
+			Columns: []string{task.SelfServicePackageColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := tuo.mutation.SelfServicePackageIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   task.SelfServicePackageTable,
+			Columns: []string{task.SelfServicePackageColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

@@ -208,6 +208,8 @@ const (
 	EdgeTags = "tags"
 	// EdgeProfile holds the string denoting the profile edge name in mutations.
 	EdgeProfile = "profile"
+	// EdgeSelfServicePackage holds the string denoting the self_service_package edge name in mutations.
+	EdgeSelfServicePackage = "self_service_package"
 	// EdgeReports holds the string denoting the reports edge name in mutations.
 	EdgeReports = "reports"
 	// Table holds the table name of the task in the database.
@@ -226,6 +228,13 @@ const (
 	ProfileInverseTable = "profiles"
 	// ProfileColumn is the table column denoting the profile relation/edge.
 	ProfileColumn = "profile_tasks"
+	// SelfServicePackageTable is the table that holds the self_service_package relation/edge.
+	SelfServicePackageTable = "tasks"
+	// SelfServicePackageInverseTable is the table name for the SelfServicePackage entity.
+	// It exists in this package in order to avoid circular dependency with the "selfservicepackage" package.
+	SelfServicePackageInverseTable = "self_service_packages"
+	// SelfServicePackageColumn is the table column denoting the self_service_package relation/edge.
+	SelfServicePackageColumn = "self_service_package_tasks"
 	// ReportsTable is the table that holds the reports relation/edge.
 	ReportsTable = "task_reports"
 	// ReportsInverseTable is the table name for the TaskReport entity.
@@ -339,6 +348,7 @@ var Columns = []string{
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
 	"profile_tasks",
+	"self_service_package_tasks",
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -1181,6 +1191,13 @@ func ByProfileField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// BySelfServicePackageField orders the results by self_service_package field.
+func BySelfServicePackageField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSelfServicePackageStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByReportsCount orders the results by reports count.
 func ByReportsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1206,6 +1223,13 @@ func newProfileStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ProfileInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, ProfileTable, ProfileColumn),
+	)
+}
+func newSelfServicePackageStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SelfServicePackageInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, SelfServicePackageTable, SelfServicePackageColumn),
 	)
 }
 func newReportsStep() *sqlgraph.Step {

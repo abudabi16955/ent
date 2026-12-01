@@ -11,7 +11,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 	"github.com/open-uem/ent/profile"
+	"github.com/open-uem/ent/selfservicepackage"
 	"github.com/open-uem/ent/tag"
 	"github.com/open-uem/ent/task"
 	"github.com/open-uem/ent/taskreport"
@@ -1373,6 +1375,25 @@ func (tc *TaskCreate) SetProfile(p *Profile) *TaskCreate {
 	return tc.SetProfileID(p.ID)
 }
 
+// SetSelfServicePackageID sets the "self_service_package" edge to the SelfServicePackage entity by ID.
+func (tc *TaskCreate) SetSelfServicePackageID(id uuid.UUID) *TaskCreate {
+	tc.mutation.SetSelfServicePackageID(id)
+	return tc
+}
+
+// SetNillableSelfServicePackageID sets the "self_service_package" edge to the SelfServicePackage entity by ID if the given value is not nil.
+func (tc *TaskCreate) SetNillableSelfServicePackageID(id *uuid.UUID) *TaskCreate {
+	if id != nil {
+		tc = tc.SetSelfServicePackageID(*id)
+	}
+	return tc
+}
+
+// SetSelfServicePackage sets the "self_service_package" edge to the SelfServicePackage entity.
+func (tc *TaskCreate) SetSelfServicePackage(s *SelfServicePackage) *TaskCreate {
+	return tc.SetSelfServicePackageID(s.ID)
+}
+
 // AddReportIDs adds the "reports" edge to the TaskReport entity by IDs.
 func (tc *TaskCreate) AddReportIDs(ids ...int) *TaskCreate {
 	tc.mutation.AddReportIDs(ids...)
@@ -2157,6 +2178,23 @@ func (tc *TaskCreate) createSpec() (*Task, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.profile_tasks = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := tc.mutation.SelfServicePackageIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   task.SelfServicePackageTable,
+			Columns: []string{task.SelfServicePackageColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.self_service_package_tasks = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := tc.mutation.ReportsIDs(); len(nodes) > 0 {

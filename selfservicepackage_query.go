@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -14,6 +15,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/open-uem/ent/predicate"
 	"github.com/open-uem/ent/selfservicepackage"
+	"github.com/open-uem/ent/task"
+	"github.com/open-uem/ent/tenant"
 )
 
 // SelfServicePackageQuery is the builder for querying SelfServicePackage entities.
@@ -23,6 +26,9 @@ type SelfServicePackageQuery struct {
 	order      []selfservicepackage.OrderOption
 	inters     []Interceptor
 	predicates []predicate.SelfServicePackage
+	withTenant *TenantQuery
+	withTasks  *TaskQuery
+	withFKs    bool
 	modifiers  []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -58,6 +64,50 @@ func (sspq *SelfServicePackageQuery) Unique(unique bool) *SelfServicePackageQuer
 func (sspq *SelfServicePackageQuery) Order(o ...selfservicepackage.OrderOption) *SelfServicePackageQuery {
 	sspq.order = append(sspq.order, o...)
 	return sspq
+}
+
+// QueryTenant chains the current query on the "tenant" edge.
+func (sspq *SelfServicePackageQuery) QueryTenant() *TenantQuery {
+	query := (&TenantClient{config: sspq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := sspq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := sspq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(selfservicepackage.Table, selfservicepackage.FieldID, selector),
+			sqlgraph.To(tenant.Table, tenant.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, selfservicepackage.TenantTable, selfservicepackage.TenantColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(sspq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTasks chains the current query on the "tasks" edge.
+func (sspq *SelfServicePackageQuery) QueryTasks() *TaskQuery {
+	query := (&TaskClient{config: sspq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := sspq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := sspq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(selfservicepackage.Table, selfservicepackage.FieldID, selector),
+			sqlgraph.To(task.Table, task.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, selfservicepackage.TasksTable, selfservicepackage.TasksColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(sspq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
 }
 
 // First returns the first SelfServicePackage entity from the query.
@@ -252,11 +302,35 @@ func (sspq *SelfServicePackageQuery) Clone() *SelfServicePackageQuery {
 		order:      append([]selfservicepackage.OrderOption{}, sspq.order...),
 		inters:     append([]Interceptor{}, sspq.inters...),
 		predicates: append([]predicate.SelfServicePackage{}, sspq.predicates...),
+		withTenant: sspq.withTenant.Clone(),
+		withTasks:  sspq.withTasks.Clone(),
 		// clone intermediate query.
 		sql:       sspq.sql.Clone(),
 		path:      sspq.path,
 		modifiers: append([]func(*sql.Selector){}, sspq.modifiers...),
 	}
+}
+
+// WithTenant tells the query-builder to eager-load the nodes that are connected to
+// the "tenant" edge. The optional arguments are used to configure the query builder of the edge.
+func (sspq *SelfServicePackageQuery) WithTenant(opts ...func(*TenantQuery)) *SelfServicePackageQuery {
+	query := (&TenantClient{config: sspq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	sspq.withTenant = query
+	return sspq
+}
+
+// WithTasks tells the query-builder to eager-load the nodes that are connected to
+// the "tasks" edge. The optional arguments are used to configure the query builder of the edge.
+func (sspq *SelfServicePackageQuery) WithTasks(opts ...func(*TaskQuery)) *SelfServicePackageQuery {
+	query := (&TaskClient{config: sspq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	sspq.withTasks = query
+	return sspq
 }
 
 // GroupBy is used to group vertices by one or more fields/columns.
@@ -335,15 +409,27 @@ func (sspq *SelfServicePackageQuery) prepareQuery(ctx context.Context) error {
 
 func (sspq *SelfServicePackageQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*SelfServicePackage, error) {
 	var (
-		nodes = []*SelfServicePackage{}
-		_spec = sspq.querySpec()
+		nodes       = []*SelfServicePackage{}
+		withFKs     = sspq.withFKs
+		_spec       = sspq.querySpec()
+		loadedTypes = [2]bool{
+			sspq.withTenant != nil,
+			sspq.withTasks != nil,
+		}
 	)
+	if sspq.withTenant != nil {
+		withFKs = true
+	}
+	if withFKs {
+		_spec.Node.Columns = append(_spec.Node.Columns, selfservicepackage.ForeignKeys...)
+	}
 	_spec.ScanValues = func(columns []string) ([]any, error) {
 		return (*SelfServicePackage).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
 		node := &SelfServicePackage{config: sspq.config}
 		nodes = append(nodes, node)
+		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
 	}
 	if len(sspq.modifiers) > 0 {
@@ -358,7 +444,84 @@ func (sspq *SelfServicePackageQuery) sqlAll(ctx context.Context, hooks ...queryH
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
+	if query := sspq.withTenant; query != nil {
+		if err := sspq.loadTenant(ctx, query, nodes, nil,
+			func(n *SelfServicePackage, e *Tenant) { n.Edges.Tenant = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := sspq.withTasks; query != nil {
+		if err := sspq.loadTasks(ctx, query, nodes,
+			func(n *SelfServicePackage) { n.Edges.Tasks = []*Task{} },
+			func(n *SelfServicePackage, e *Task) { n.Edges.Tasks = append(n.Edges.Tasks, e) }); err != nil {
+			return nil, err
+		}
+	}
 	return nodes, nil
+}
+
+func (sspq *SelfServicePackageQuery) loadTenant(ctx context.Context, query *TenantQuery, nodes []*SelfServicePackage, init func(*SelfServicePackage), assign func(*SelfServicePackage, *Tenant)) error {
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*SelfServicePackage)
+	for i := range nodes {
+		if nodes[i].tenant_packages == nil {
+			continue
+		}
+		fk := *nodes[i].tenant_packages
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(tenant.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "tenant_packages" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (sspq *SelfServicePackageQuery) loadTasks(ctx context.Context, query *TaskQuery, nodes []*SelfServicePackage, init func(*SelfServicePackage), assign func(*SelfServicePackage, *Task)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*SelfServicePackage)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.Task(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(selfservicepackage.TasksColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.self_service_package_tasks
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "self_service_package_tasks" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "self_service_package_tasks" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
 }
 
 func (sspq *SelfServicePackageQuery) sqlCount(ctx context.Context) (int, error) {

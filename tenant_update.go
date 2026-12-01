@@ -11,11 +11,13 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 	"github.com/open-uem/ent/netbirdsettings"
 	"github.com/open-uem/ent/orgmetadata"
 	"github.com/open-uem/ent/predicate"
 	"github.com/open-uem/ent/profile"
 	"github.com/open-uem/ent/rustdesk"
+	"github.com/open-uem/ent/selfservicepackage"
 	"github.com/open-uem/ent/settings"
 	"github.com/open-uem/ent/site"
 	"github.com/open-uem/ent/tag"
@@ -221,6 +223,21 @@ func (tu *TenantUpdate) AddProfiles(p ...*Profile) *TenantUpdate {
 	return tu.AddProfileIDs(ids...)
 }
 
+// AddPackageIDs adds the "packages" edge to the SelfServicePackage entity by IDs.
+func (tu *TenantUpdate) AddPackageIDs(ids ...uuid.UUID) *TenantUpdate {
+	tu.mutation.AddPackageIDs(ids...)
+	return tu
+}
+
+// AddPackages adds the "packages" edges to the SelfServicePackage entity.
+func (tu *TenantUpdate) AddPackages(s ...*SelfServicePackage) *TenantUpdate {
+	ids := make([]uuid.UUID, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return tu.AddPackageIDs(ids...)
+}
+
 // Mutation returns the TenantMutation object of the builder.
 func (tu *TenantUpdate) Mutation() *TenantMutation {
 	return tu.mutation
@@ -341,6 +358,27 @@ func (tu *TenantUpdate) RemoveProfiles(p ...*Profile) *TenantUpdate {
 		ids[i] = p[i].ID
 	}
 	return tu.RemoveProfileIDs(ids...)
+}
+
+// ClearPackages clears all "packages" edges to the SelfServicePackage entity.
+func (tu *TenantUpdate) ClearPackages() *TenantUpdate {
+	tu.mutation.ClearPackages()
+	return tu
+}
+
+// RemovePackageIDs removes the "packages" edge to SelfServicePackage entities by IDs.
+func (tu *TenantUpdate) RemovePackageIDs(ids ...uuid.UUID) *TenantUpdate {
+	tu.mutation.RemovePackageIDs(ids...)
+	return tu
+}
+
+// RemovePackages removes "packages" edges to SelfServicePackage entities.
+func (tu *TenantUpdate) RemovePackages(s ...*SelfServicePackage) *TenantUpdate {
+	ids := make([]uuid.UUID, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return tu.RemovePackageIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -701,6 +739,51 @@ func (tu *TenantUpdate) sqlSave(ctx context.Context) (n int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if tu.mutation.PackagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   tenant.PackagesTable,
+			Columns: []string{tenant.PackagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := tu.mutation.RemovedPackagesIDs(); len(nodes) > 0 && !tu.mutation.PackagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   tenant.PackagesTable,
+			Columns: []string{tenant.PackagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := tu.mutation.PackagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   tenant.PackagesTable,
+			Columns: []string{tenant.PackagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(tu.modifiers...)
 	if n, err = sqlgraph.UpdateNodes(ctx, tu.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -908,6 +991,21 @@ func (tuo *TenantUpdateOne) AddProfiles(p ...*Profile) *TenantUpdateOne {
 	return tuo.AddProfileIDs(ids...)
 }
 
+// AddPackageIDs adds the "packages" edge to the SelfServicePackage entity by IDs.
+func (tuo *TenantUpdateOne) AddPackageIDs(ids ...uuid.UUID) *TenantUpdateOne {
+	tuo.mutation.AddPackageIDs(ids...)
+	return tuo
+}
+
+// AddPackages adds the "packages" edges to the SelfServicePackage entity.
+func (tuo *TenantUpdateOne) AddPackages(s ...*SelfServicePackage) *TenantUpdateOne {
+	ids := make([]uuid.UUID, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return tuo.AddPackageIDs(ids...)
+}
+
 // Mutation returns the TenantMutation object of the builder.
 func (tuo *TenantUpdateOne) Mutation() *TenantMutation {
 	return tuo.mutation
@@ -1028,6 +1126,27 @@ func (tuo *TenantUpdateOne) RemoveProfiles(p ...*Profile) *TenantUpdateOne {
 		ids[i] = p[i].ID
 	}
 	return tuo.RemoveProfileIDs(ids...)
+}
+
+// ClearPackages clears all "packages" edges to the SelfServicePackage entity.
+func (tuo *TenantUpdateOne) ClearPackages() *TenantUpdateOne {
+	tuo.mutation.ClearPackages()
+	return tuo
+}
+
+// RemovePackageIDs removes the "packages" edge to SelfServicePackage entities by IDs.
+func (tuo *TenantUpdateOne) RemovePackageIDs(ids ...uuid.UUID) *TenantUpdateOne {
+	tuo.mutation.RemovePackageIDs(ids...)
+	return tuo
+}
+
+// RemovePackages removes "packages" edges to SelfServicePackage entities.
+func (tuo *TenantUpdateOne) RemovePackages(s ...*SelfServicePackage) *TenantUpdateOne {
+	ids := make([]uuid.UUID, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return tuo.RemovePackageIDs(ids...)
 }
 
 // Where appends a list predicates to the TenantUpdate builder.
@@ -1411,6 +1530,51 @@ func (tuo *TenantUpdateOne) sqlSave(ctx context.Context) (_node *Tenant, err err
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if tuo.mutation.PackagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   tenant.PackagesTable,
+			Columns: []string{tenant.PackagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := tuo.mutation.RemovedPackagesIDs(); len(nodes) > 0 && !tuo.mutation.PackagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   tenant.PackagesTable,
+			Columns: []string{tenant.PackagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := tuo.mutation.PackagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   tenant.PackagesTable,
+			Columns: []string{tenant.PackagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
