@@ -977,6 +977,29 @@ func HasTasksWith(preds ...predicate.Task) predicate.SelfServicePackage {
 	})
 }
 
+// HasRecipients applies the HasEdge predicate on the "recipients" edge.
+func HasRecipients() predicate.SelfServicePackage {
+	return predicate.SelfServicePackage(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, RecipientsTable, RecipientsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasRecipientsWith applies the HasEdge predicate on the "recipients" edge with a given conditions (other predicates).
+func HasRecipientsWith(preds ...predicate.Agent) predicate.SelfServicePackage {
+	return predicate.SelfServicePackage(func(s *sql.Selector) {
+		step := newRecipientsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.SelfServicePackage) predicate.SelfServicePackage {
 	return predicate.SelfServicePackage(sql.AndPredicates(predicates...))

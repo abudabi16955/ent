@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/open-uem/ent/agent"
 	"github.com/open-uem/ent/selfservicepackage"
 	"github.com/open-uem/ent/task"
 	"github.com/open-uem/ent/tenant"
@@ -252,6 +253,21 @@ func (sspc *SelfServicePackageCreate) AddTasks(t ...*Task) *SelfServicePackageCr
 	return sspc.AddTaskIDs(ids...)
 }
 
+// AddRecipientIDs adds the "recipients" edge to the Agent entity by IDs.
+func (sspc *SelfServicePackageCreate) AddRecipientIDs(ids ...string) *SelfServicePackageCreate {
+	sspc.mutation.AddRecipientIDs(ids...)
+	return sspc
+}
+
+// AddRecipients adds the "recipients" edges to the Agent entity.
+func (sspc *SelfServicePackageCreate) AddRecipients(a ...*Agent) *SelfServicePackageCreate {
+	ids := make([]string, len(a))
+	for i := range a {
+		ids[i] = a[i].ID
+	}
+	return sspc.AddRecipientIDs(ids...)
+}
+
 // Mutation returns the SelfServicePackageMutation object of the builder.
 func (sspc *SelfServicePackageCreate) Mutation() *SelfServicePackageMutation {
 	return sspc.mutation
@@ -474,6 +490,22 @@ func (sspc *SelfServicePackageCreate) createSpec() (*SelfServicePackage, *sqlgra
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := sspc.mutation.RecipientsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   selfservicepackage.RecipientsTable,
+			Columns: []string{selfservicepackage.RecipientsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

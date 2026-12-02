@@ -4922,6 +4922,22 @@ func (c *SelfServicePackageClient) QueryTasks(ssp *SelfServicePackage) *TaskQuer
 	return query
 }
 
+// QueryRecipients queries the recipients edge of a SelfServicePackage.
+func (c *SelfServicePackageClient) QueryRecipients(ssp *SelfServicePackage) *AgentQuery {
+	query := (&AgentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := ssp.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(selfservicepackage.Table, selfservicepackage.FieldID, id),
+			sqlgraph.To(agent.Table, agent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, selfservicepackage.RecipientsTable, selfservicepackage.RecipientsColumn),
+		)
+		fromV = sqlgraph.Neighbors(ssp.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *SelfServicePackageClient) Hooks() []Hook {
 	return c.hooks.SelfServicePackage

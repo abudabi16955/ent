@@ -345,6 +345,7 @@ var Columns = []string{
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
 	"release_agents",
+	"self_service_package_recipients",
 }
 
 var (

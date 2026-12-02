@@ -23603,6 +23603,9 @@ type SelfServicePackageMutation struct {
 	tasks             map[int]struct{}
 	removedtasks      map[int]struct{}
 	clearedtasks      bool
+	recipients        map[string]struct{}
+	removedrecipients map[string]struct{}
+	clearedrecipients bool
 	done              bool
 	oldValue          func(context.Context) (*SelfServicePackage, error)
 	predicates        []predicate.SelfServicePackage
@@ -24449,6 +24452,60 @@ func (m *SelfServicePackageMutation) ResetTasks() {
 	m.removedtasks = nil
 }
 
+// AddRecipientIDs adds the "recipients" edge to the Agent entity by ids.
+func (m *SelfServicePackageMutation) AddRecipientIDs(ids ...string) {
+	if m.recipients == nil {
+		m.recipients = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.recipients[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRecipients clears the "recipients" edge to the Agent entity.
+func (m *SelfServicePackageMutation) ClearRecipients() {
+	m.clearedrecipients = true
+}
+
+// RecipientsCleared reports if the "recipients" edge to the Agent entity was cleared.
+func (m *SelfServicePackageMutation) RecipientsCleared() bool {
+	return m.clearedrecipients
+}
+
+// RemoveRecipientIDs removes the "recipients" edge to the Agent entity by IDs.
+func (m *SelfServicePackageMutation) RemoveRecipientIDs(ids ...string) {
+	if m.removedrecipients == nil {
+		m.removedrecipients = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.recipients, ids[i])
+		m.removedrecipients[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRecipients returns the removed IDs of the "recipients" edge to the Agent entity.
+func (m *SelfServicePackageMutation) RemovedRecipientsIDs() (ids []string) {
+	for id := range m.removedrecipients {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RecipientsIDs returns the "recipients" edge IDs in the mutation.
+func (m *SelfServicePackageMutation) RecipientsIDs() (ids []string) {
+	for id := range m.recipients {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRecipients resets all changes to the "recipients" edge.
+func (m *SelfServicePackageMutation) ResetRecipients() {
+	m.recipients = nil
+	m.clearedrecipients = false
+	m.removedrecipients = nil
+}
+
 // Where appends a list predicates to the SelfServicePackageMutation builder.
 func (m *SelfServicePackageMutation) Where(ps ...predicate.SelfServicePackage) {
 	m.predicates = append(m.predicates, ps...)
@@ -24871,12 +24928,15 @@ func (m *SelfServicePackageMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *SelfServicePackageMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.tenant != nil {
 		edges = append(edges, selfservicepackage.EdgeTenant)
 	}
 	if m.tasks != nil {
 		edges = append(edges, selfservicepackage.EdgeTasks)
+	}
+	if m.recipients != nil {
+		edges = append(edges, selfservicepackage.EdgeRecipients)
 	}
 	return edges
 }
@@ -24895,15 +24955,24 @@ func (m *SelfServicePackageMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case selfservicepackage.EdgeRecipients:
+		ids := make([]ent.Value, 0, len(m.recipients))
+		for id := range m.recipients {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *SelfServicePackageMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.removedtasks != nil {
 		edges = append(edges, selfservicepackage.EdgeTasks)
+	}
+	if m.removedrecipients != nil {
+		edges = append(edges, selfservicepackage.EdgeRecipients)
 	}
 	return edges
 }
@@ -24918,18 +24987,27 @@ func (m *SelfServicePackageMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case selfservicepackage.EdgeRecipients:
+		ids := make([]ent.Value, 0, len(m.removedrecipients))
+		for id := range m.removedrecipients {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *SelfServicePackageMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedtenant {
 		edges = append(edges, selfservicepackage.EdgeTenant)
 	}
 	if m.clearedtasks {
 		edges = append(edges, selfservicepackage.EdgeTasks)
+	}
+	if m.clearedrecipients {
+		edges = append(edges, selfservicepackage.EdgeRecipients)
 	}
 	return edges
 }
@@ -24942,6 +25020,8 @@ func (m *SelfServicePackageMutation) EdgeCleared(name string) bool {
 		return m.clearedtenant
 	case selfservicepackage.EdgeTasks:
 		return m.clearedtasks
+	case selfservicepackage.EdgeRecipients:
+		return m.clearedrecipients
 	}
 	return false
 }
@@ -24966,6 +25046,9 @@ func (m *SelfServicePackageMutation) ResetEdge(name string) error {
 		return nil
 	case selfservicepackage.EdgeTasks:
 		m.ResetTasks()
+		return nil
+	case selfservicepackage.EdgeRecipients:
+		m.ResetRecipients()
 		return nil
 	}
 	return fmt.Errorf("unknown SelfServicePackage edge %s", name)

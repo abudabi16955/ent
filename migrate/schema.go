@@ -42,6 +42,7 @@ var (
 		{Name: "is_flatpak_rustdesk", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "wan", Type: field.TypeString, Default: ""},
 		{Name: "release_agents", Type: field.TypeInt, Nullable: true},
+		{Name: "self_service_package_recipients", Type: field.TypeUUID, Nullable: true},
 	}
 	// AgentsTable holds the schema information for the "agents" table.
 	AgentsTable = &schema.Table{
@@ -53,6 +54,12 @@ var (
 				Symbol:     "agents_releases_agents",
 				Columns:    []*schema.Column{AgentsColumns[31]},
 				RefColumns: []*schema.Column{ReleasesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "agents_self_service_packages_recipients",
+				Columns:    []*schema.Column{AgentsColumns[32]},
+				RefColumns: []*schema.Column{SelfServicePackagesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
@@ -943,7 +950,7 @@ var (
 	TasksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "name", Type: field.TypeString},
-		{Name: "type", Type: field.TypeEnum, Enums: []string{"winget_install", "winget_update", "winget_delete", "add_registry_key", "update_registry_key_default_value", "add_registry_key_value", "remove_registry_key", "remove_registry_key_value", "add_local_user", "remove_local_user", "add_unix_local_user", "modify_unix_local_user", "remove_unix_local_user", "add_macos_local_user", "remove_macos_local_user", "add_local_group", "remove_local_group", "add_unix_local_group", "remove_unix_local_group", "add_users_to_local_group", "remove_users_from_local_group", "msi_install", "msi_uninstall", "powershell_script", "unix_script", "flatpak_install", "flatpak_uninstall", "brew_formula_install", "brew_formula_upgrade", "brew_formula_uninstall", "brew_cask_install", "brew_cask_upgrade", "brew_cask_uninstall", "apt_install", "apt_update", "apt_remove", "apt_update_all", "apt_upgrade_os", "netbird_install", "netbird_uninstall", "netbird_register"}},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"winget_install", "winget_update", "winget_delete", "exe_install", "add_registry_key", "update_registry_key_default_value", "add_registry_key_value", "remove_registry_key", "remove_registry_key_value", "add_local_user", "remove_local_user", "add_unix_local_user", "modify_unix_local_user", "remove_unix_local_user", "add_macos_local_user", "remove_macos_local_user", "add_local_group", "remove_local_group", "add_unix_local_group", "remove_unix_local_group", "add_users_to_local_group", "remove_users_from_local_group", "msi_install", "msi_uninstall", "powershell_script", "unix_script", "flatpak_install", "flatpak_uninstall", "brew_formula_install", "brew_formula_upgrade", "brew_formula_uninstall", "brew_cask_install", "brew_cask_upgrade", "brew_cask_uninstall", "apt_install", "apt_update", "apt_remove", "apt_update_all", "apt_upgrade_os", "netbird_install", "netbird_uninstall", "netbird_register"}},
 		{Name: "package_id", Type: field.TypeString, Nullable: true, Default: ""},
 		{Name: "package_name", Type: field.TypeString, Nullable: true, Default: ""},
 		{Name: "package_latest", Type: field.TypeBool, Nullable: true, Default: false},
@@ -1406,6 +1413,7 @@ var (
 
 func init() {
 	AgentsTable.ForeignKeys[0].RefTable = ReleasesTable
+	AgentsTable.ForeignKeys[1].RefTable = SelfServicePackagesTable
 	AntiviriTable.ForeignKeys[0].RefTable = AgentsTable
 	AppsTable.ForeignKeys[0].RefTable = AgentsTable
 	ComputersTable.ForeignKeys[0].RefTable = AgentsTable

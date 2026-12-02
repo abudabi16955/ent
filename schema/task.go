@@ -21,6 +21,7 @@ func (Task) Fields() []ent.Field {
 			"winget_install",
 			"winget_update",
 			"winget_delete",
+			"exe_install",
 			"add_registry_key",
 			"update_registry_key_default_value",
 			"add_registry_key_value",

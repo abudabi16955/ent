@@ -9,6 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/google/uuid"
 	"github.com/open-uem/ent/agent"
 	"github.com/open-uem/ent/antivirus"
 	"github.com/open-uem/ent/computer"
@@ -85,9 +86,10 @@ type Agent struct {
 	Wan string `json:"wan,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AgentQuery when eager-loading is set.
-	Edges          AgentEdges `json:"edges"`
-	release_agents *int
-	selectValues   sql.SelectValues
+	Edges                           AgentEdges `json:"edges"`
+	release_agents                  *int
+	self_service_package_recipients *uuid.UUID
+	selectValues                    sql.SelectValues
 }
 
 // AgentEdges holds the relations/edges for other nodes in the graph.
@@ -353,6 +355,8 @@ func (*Agent) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullTime)
 		case agent.ForeignKeys[0]: // release_agents
 			values[i] = new(sql.NullInt64)
+		case agent.ForeignKeys[1]: // self_service_package_recipients
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -560,6 +564,13 @@ func (a *Agent) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				a.release_agents = new(int)
 				*a.release_agents = int(value.Int64)
+			}
+		case agent.ForeignKeys[1]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field self_service_package_recipients", values[i])
+			} else if value.Valid {
+				a.self_service_package_recipients = new(uuid.UUID)
+				*a.self_service_package_recipients = *value.S.(*uuid.UUID)
 			}
 		default:
 			a.selectValues.Set(columns[i], values[i])

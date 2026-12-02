@@ -499,6 +499,7 @@ const (
 	TypeWingetInstall                 Type = "winget_install"
 	TypeWingetUpdate                  Type = "winget_update"
 	TypeWingetDelete                  Type = "winget_delete"
+	TypeExeInstall                    Type = "exe_install"
 	TypeAddRegistryKey                Type = "add_registry_key"
 	TypeUpdateRegistryKeyDefaultValue Type = "update_registry_key_default_value"
 	TypeAddRegistryKeyValue           Type = "add_registry_key_value"
@@ -546,7 +547,7 @@ func (_type Type) String() string {
 // TypeValidator is a validator for the "type" field enum values. It is called by the builders before save.
 func TypeValidator(_type Type) error {
 	switch _type {
-	case TypeWingetInstall, TypeWingetUpdate, TypeWingetDelete, TypeAddRegistryKey, TypeUpdateRegistryKeyDefaultValue, TypeAddRegistryKeyValue, TypeRemoveRegistryKey, TypeRemoveRegistryKeyValue, TypeAddLocalUser, TypeRemoveLocalUser, TypeAddUnixLocalUser, TypeModifyUnixLocalUser, TypeRemoveUnixLocalUser, TypeAddMacosLocalUser, TypeRemoveMacosLocalUser, TypeAddLocalGroup, TypeRemoveLocalGroup, TypeAddUnixLocalGroup, TypeRemoveUnixLocalGroup, TypeAddUsersToLocalGroup, TypeRemoveUsersFromLocalGroup, TypeMsiInstall, TypeMsiUninstall, TypePowershellScript, TypeUnixScript, TypeFlatpakInstall, TypeFlatpakUninstall, TypeBrewFormulaInstall, TypeBrewFormulaUpgrade, TypeBrewFormulaUninstall, TypeBrewCaskInstall, TypeBrewCaskUpgrade, TypeBrewCaskUninstall, TypeAptInstall, TypeAptUpdate, TypeAptRemove, TypeAptUpdateAll, TypeAptUpgradeOs, TypeNetbirdInstall, TypeNetbirdUninstall, TypeNetbirdRegister:
+	case TypeWingetInstall, TypeWingetUpdate, TypeWingetDelete, TypeExeInstall, TypeAddRegistryKey, TypeUpdateRegistryKeyDefaultValue, TypeAddRegistryKeyValue, TypeRemoveRegistryKey, TypeRemoveRegistryKeyValue, TypeAddLocalUser, TypeRemoveLocalUser, TypeAddUnixLocalUser, TypeModifyUnixLocalUser, TypeRemoveUnixLocalUser, TypeAddMacosLocalUser, TypeRemoveMacosLocalUser, TypeAddLocalGroup, TypeRemoveLocalGroup, TypeAddUnixLocalGroup, TypeRemoveUnixLocalGroup, TypeAddUsersToLocalGroup, TypeRemoveUsersFromLocalGroup, TypeMsiInstall, TypeMsiUninstall, TypePowershellScript, TypeUnixScript, TypeFlatpakInstall, TypeFlatpakUninstall, TypeBrewFormulaInstall, TypeBrewFormulaUpgrade, TypeBrewFormulaUninstall, TypeBrewCaskInstall, TypeBrewCaskUpgrade, TypeBrewCaskUninstall, TypeAptInstall, TypeAptUpdate, TypeAptRemove, TypeAptUpdateAll, TypeAptUpgradeOs, TypeNetbirdInstall, TypeNetbirdUninstall, TypeNetbirdRegister:
 		return nil
 	default:
 		return fmt.Errorf("task: invalid enum value for type field: %q", _type)
