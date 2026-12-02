@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 	"github.com/open-uem/ent/agent"
 	"github.com/open-uem/ent/antivirus"
 	"github.com/open-uem/ent/app"
@@ -28,6 +29,7 @@ import (
 	"github.com/open-uem/ent/printer"
 	"github.com/open-uem/ent/profileissue"
 	"github.com/open-uem/ent/release"
+	"github.com/open-uem/ent/selfservicepackage"
 	"github.com/open-uem/ent/share"
 	"github.com/open-uem/ent/site"
 	"github.com/open-uem/ent/systemupdate"
@@ -959,6 +961,21 @@ func (au *AgentUpdate) SetNetbird(n *Netbird) *AgentUpdate {
 	return au.SetNetbirdID(n.ID)
 }
 
+// AddSelfServicePackageIDs adds the "self_service_packages" edge to the SelfServicePackage entity by IDs.
+func (au *AgentUpdate) AddSelfServicePackageIDs(ids ...uuid.UUID) *AgentUpdate {
+	au.mutation.AddSelfServicePackageIDs(ids...)
+	return au
+}
+
+// AddSelfServicePackages adds the "self_service_packages" edges to the SelfServicePackage entity.
+func (au *AgentUpdate) AddSelfServicePackages(s ...*SelfServicePackage) *AgentUpdate {
+	ids := make([]uuid.UUID, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return au.AddSelfServicePackageIDs(ids...)
+}
+
 // Mutation returns the AgentMutation object of the builder.
 func (au *AgentUpdate) Mutation() *AgentMutation {
 	return au.mutation
@@ -1313,6 +1330,27 @@ func (au *AgentUpdate) RemovePhysicaldisks(p ...*PhysicalDisk) *AgentUpdate {
 func (au *AgentUpdate) ClearNetbird() *AgentUpdate {
 	au.mutation.ClearNetbird()
 	return au
+}
+
+// ClearSelfServicePackages clears all "self_service_packages" edges to the SelfServicePackage entity.
+func (au *AgentUpdate) ClearSelfServicePackages() *AgentUpdate {
+	au.mutation.ClearSelfServicePackages()
+	return au
+}
+
+// RemoveSelfServicePackageIDs removes the "self_service_packages" edge to SelfServicePackage entities by IDs.
+func (au *AgentUpdate) RemoveSelfServicePackageIDs(ids ...uuid.UUID) *AgentUpdate {
+	au.mutation.RemoveSelfServicePackageIDs(ids...)
+	return au
+}
+
+// RemoveSelfServicePackages removes "self_service_packages" edges to SelfServicePackage entities.
+func (au *AgentUpdate) RemoveSelfServicePackages(s ...*SelfServicePackage) *AgentUpdate {
+	ids := make([]uuid.UUID, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return au.RemoveSelfServicePackageIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -2399,6 +2437,51 @@ func (au *AgentUpdate) sqlSave(ctx context.Context) (n int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if au.mutation.SelfServicePackagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   agent.SelfServicePackagesTable,
+			Columns: agent.SelfServicePackagesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.RemovedSelfServicePackagesIDs(); len(nodes) > 0 && !au.mutation.SelfServicePackagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   agent.SelfServicePackagesTable,
+			Columns: agent.SelfServicePackagesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.SelfServicePackagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   agent.SelfServicePackagesTable,
+			Columns: agent.SelfServicePackagesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(au.modifiers...)
 	if n, err = sqlgraph.UpdateNodes(ctx, au.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -3330,6 +3413,21 @@ func (auo *AgentUpdateOne) SetNetbird(n *Netbird) *AgentUpdateOne {
 	return auo.SetNetbirdID(n.ID)
 }
 
+// AddSelfServicePackageIDs adds the "self_service_packages" edge to the SelfServicePackage entity by IDs.
+func (auo *AgentUpdateOne) AddSelfServicePackageIDs(ids ...uuid.UUID) *AgentUpdateOne {
+	auo.mutation.AddSelfServicePackageIDs(ids...)
+	return auo
+}
+
+// AddSelfServicePackages adds the "self_service_packages" edges to the SelfServicePackage entity.
+func (auo *AgentUpdateOne) AddSelfServicePackages(s ...*SelfServicePackage) *AgentUpdateOne {
+	ids := make([]uuid.UUID, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return auo.AddSelfServicePackageIDs(ids...)
+}
+
 // Mutation returns the AgentMutation object of the builder.
 func (auo *AgentUpdateOne) Mutation() *AgentMutation {
 	return auo.mutation
@@ -3684,6 +3782,27 @@ func (auo *AgentUpdateOne) RemovePhysicaldisks(p ...*PhysicalDisk) *AgentUpdateO
 func (auo *AgentUpdateOne) ClearNetbird() *AgentUpdateOne {
 	auo.mutation.ClearNetbird()
 	return auo
+}
+
+// ClearSelfServicePackages clears all "self_service_packages" edges to the SelfServicePackage entity.
+func (auo *AgentUpdateOne) ClearSelfServicePackages() *AgentUpdateOne {
+	auo.mutation.ClearSelfServicePackages()
+	return auo
+}
+
+// RemoveSelfServicePackageIDs removes the "self_service_packages" edge to SelfServicePackage entities by IDs.
+func (auo *AgentUpdateOne) RemoveSelfServicePackageIDs(ids ...uuid.UUID) *AgentUpdateOne {
+	auo.mutation.RemoveSelfServicePackageIDs(ids...)
+	return auo
+}
+
+// RemoveSelfServicePackages removes "self_service_packages" edges to SelfServicePackage entities.
+func (auo *AgentUpdateOne) RemoveSelfServicePackages(s ...*SelfServicePackage) *AgentUpdateOne {
+	ids := make([]uuid.UUID, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return auo.RemoveSelfServicePackageIDs(ids...)
 }
 
 // Where appends a list predicates to the AgentUpdate builder.
@@ -4793,6 +4912,51 @@ func (auo *AgentUpdateOne) sqlSave(ctx context.Context) (_node *Agent, err error
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(netbird.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if auo.mutation.SelfServicePackagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   agent.SelfServicePackagesTable,
+			Columns: agent.SelfServicePackagesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.RemovedSelfServicePackagesIDs(); len(nodes) > 0 && !auo.mutation.SelfServicePackagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   agent.SelfServicePackagesTable,
+			Columns: agent.SelfServicePackagesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.SelfServicePackagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   agent.SelfServicePackagesTable,
+			Columns: agent.SelfServicePackagesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

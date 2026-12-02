@@ -117,6 +117,8 @@ const (
 	EdgePhysicaldisks = "physicaldisks"
 	// EdgeNetbird holds the string denoting the netbird edge name in mutations.
 	EdgeNetbird = "netbird"
+	// EdgeSelfServicePackages holds the string denoting the self_service_packages edge name in mutations.
+	EdgeSelfServicePackages = "self_service_packages"
 	// ComputerFieldID holds the string denoting the ID field of the Computer.
 	ComputerFieldID = "id"
 	// OperatingSystemFieldID holds the string denoting the ID field of the OperatingSystem.
@@ -159,6 +161,8 @@ const (
 	PhysicalDiskFieldID = "id"
 	// NetbirdFieldID holds the string denoting the ID field of the Netbird.
 	NetbirdFieldID = "id"
+	// SelfServicePackageFieldID holds the string denoting the ID field of the SelfServicePackage.
+	SelfServicePackageFieldID = "id"
 	// Table holds the table name of the agent in the database.
 	Table = "agents"
 	// ComputerTable is the table that holds the computer relation/edge.
@@ -304,6 +308,11 @@ const (
 	NetbirdInverseTable = "netbirds"
 	// NetbirdColumn is the table column denoting the netbird relation/edge.
 	NetbirdColumn = "agent_netbird"
+	// SelfServicePackagesTable is the table that holds the self_service_packages relation/edge. The primary key declared below.
+	SelfServicePackagesTable = "self_service_package_recipients"
+	// SelfServicePackagesInverseTable is the table name for the SelfServicePackage entity.
+	// It exists in this package in order to avoid circular dependency with the "selfservicepackage" package.
+	SelfServicePackagesInverseTable = "self_service_packages"
 )
 
 // Columns holds all SQL columns for agent fields.
@@ -345,7 +354,6 @@ var Columns = []string{
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
 	"release_agents",
-	"self_service_package_recipients",
 }
 
 var (
@@ -355,6 +363,9 @@ var (
 	// SitePrimaryKey and SiteColumn2 are the table columns denoting the
 	// primary key for the site relation (M2M).
 	SitePrimaryKey = []string{"site_id", "agent_id"}
+	// SelfServicePackagesPrimaryKey and SelfServicePackagesColumn2 are the table columns denoting the
+	// primary key for the self_service_packages relation (M2M).
+	SelfServicePackagesPrimaryKey = []string{"self_service_package_id", "agent_id"}
 )
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -893,6 +904,20 @@ func ByNetbirdField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newNetbirdStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// BySelfServicePackagesCount orders the results by self_service_packages count.
+func BySelfServicePackagesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newSelfServicePackagesStep(), opts...)
+	}
+}
+
+// BySelfServicePackages orders the results by self_service_packages terms.
+func BySelfServicePackages(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSelfServicePackagesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newComputerStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -1038,5 +1063,12 @@ func newNetbirdStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(NetbirdInverseTable, NetbirdFieldID),
 		sqlgraph.Edge(sqlgraph.O2O, false, NetbirdTable, NetbirdColumn),
+	)
+}
+func newSelfServicePackagesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SelfServicePackagesInverseTable, SelfServicePackageFieldID),
+		sqlgraph.Edge(sqlgraph.M2M, true, SelfServicePackagesTable, SelfServicePackagesPrimaryKey...),
 	)
 }

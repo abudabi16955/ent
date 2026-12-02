@@ -42,7 +42,6 @@ var (
 		{Name: "is_flatpak_rustdesk", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "wan", Type: field.TypeString, Default: ""},
 		{Name: "release_agents", Type: field.TypeInt, Nullable: true},
-		{Name: "self_service_package_recipients", Type: field.TypeUUID, Nullable: true},
 	}
 	// AgentsTable holds the schema information for the "agents" table.
 	AgentsTable = &schema.Table{
@@ -54,12 +53,6 @@ var (
 				Symbol:     "agents_releases_agents",
 				Columns:    []*schema.Column{AgentsColumns[31]},
 				RefColumns: []*schema.Column{ReleasesColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "agents_self_service_packages_recipients",
-				Columns:    []*schema.Column{AgentsColumns[32]},
-				RefColumns: []*schema.Column{SelfServicePackagesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
@@ -1259,6 +1252,31 @@ var (
 			},
 		},
 	}
+	// SelfServicePackageRecipientsColumns holds the columns for the "self_service_package_recipients" table.
+	SelfServicePackageRecipientsColumns = []*schema.Column{
+		{Name: "self_service_package_id", Type: field.TypeUUID},
+		{Name: "agent_id", Type: field.TypeString},
+	}
+	// SelfServicePackageRecipientsTable holds the schema information for the "self_service_package_recipients" table.
+	SelfServicePackageRecipientsTable = &schema.Table{
+		Name:       "self_service_package_recipients",
+		Columns:    SelfServicePackageRecipientsColumns,
+		PrimaryKey: []*schema.Column{SelfServicePackageRecipientsColumns[0], SelfServicePackageRecipientsColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "self_service_package_recipients_self_service_package_id",
+				Columns:    []*schema.Column{SelfServicePackageRecipientsColumns[0]},
+				RefColumns: []*schema.Column{SelfServicePackagesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "self_service_package_recipients_agent_id",
+				Columns:    []*schema.Column{SelfServicePackageRecipientsColumns[1]},
+				RefColumns: []*schema.Column{AgentsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// SiteAgentsColumns holds the columns for the "site_agents" table.
 	SiteAgentsColumns = []*schema.Column{
 		{Name: "site_id", Type: field.TypeInt},
@@ -1404,6 +1422,7 @@ var (
 		WingetConfigExclusionsTable,
 		AgentTagsTable,
 		ProfileTagsTable,
+		SelfServicePackageRecipientsTable,
 		SiteAgentsTable,
 		SiteProfilesTable,
 		TenantRustdeskTable,
@@ -1413,7 +1432,6 @@ var (
 
 func init() {
 	AgentsTable.ForeignKeys[0].RefTable = ReleasesTable
-	AgentsTable.ForeignKeys[1].RefTable = SelfServicePackagesTable
 	AntiviriTable.ForeignKeys[0].RefTable = AgentsTable
 	AppsTable.ForeignKeys[0].RefTable = AgentsTable
 	ComputersTable.ForeignKeys[0].RefTable = AgentsTable
@@ -1453,6 +1471,8 @@ func init() {
 	AgentTagsTable.ForeignKeys[1].RefTable = TagsTable
 	ProfileTagsTable.ForeignKeys[0].RefTable = ProfilesTable
 	ProfileTagsTable.ForeignKeys[1].RefTable = TagsTable
+	SelfServicePackageRecipientsTable.ForeignKeys[0].RefTable = SelfServicePackagesTable
+	SelfServicePackageRecipientsTable.ForeignKeys[1].RefTable = AgentsTable
 	SiteAgentsTable.ForeignKeys[0].RefTable = SitesTable
 	SiteAgentsTable.ForeignKeys[1].RefTable = AgentsTable
 	SiteProfilesTable.ForeignKeys[0].RefTable = SitesTable

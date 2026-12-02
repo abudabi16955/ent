@@ -111,100 +111,103 @@ const (
 // AgentMutation represents an operation that mutates the Agent nodes in the graph.
 type AgentMutation struct {
 	config
-	op                         Op
-	typ                        string
-	id                         *string
-	os                         *string
-	hostname                   *string
-	ip                         *string
-	mac                        *string
-	first_contact              *time.Time
-	last_contact               *time.Time
-	vnc                        *string
-	notes                      *string
-	update_task_status         *string
-	update_task_description    *string
-	update_task_result         *string
-	update_task_execution      *time.Time
-	update_task_version        *string
-	vnc_proxy_port             *string
-	sftp_port                  *string
-	agent_status               *agent.AgentStatus
-	certificate_ready          *bool
-	restart_required           *bool
-	is_remote                  *bool
-	debug_mode                 *bool
-	sftp_service               *bool
-	remote_assistance          *bool
-	settings_modified          *time.Time
-	description                *string
-	nickname                   *string
-	endpoint_type              *agent.EndpointType
-	has_rustdesk               *bool
-	is_wayland                 *bool
-	is_flatpak_rustdesk        *bool
-	wan                        *string
-	clearedFields              map[string]struct{}
-	computer                   *int
-	clearedcomputer            bool
-	operatingsystem            *int
-	clearedoperatingsystem     bool
-	systemupdate               *int
-	clearedsystemupdate        bool
-	antivirus                  *int
-	clearedantivirus           bool
-	logicaldisks               map[int]struct{}
-	removedlogicaldisks        map[int]struct{}
-	clearedlogicaldisks        bool
-	apps                       map[int]struct{}
-	removedapps                map[int]struct{}
-	clearedapps                bool
-	monitors                   map[int]struct{}
-	removedmonitors            map[int]struct{}
-	clearedmonitors            bool
-	shares                     map[int]struct{}
-	removedshares              map[int]struct{}
-	clearedshares              bool
-	printers                   map[int]struct{}
-	removedprinters            map[int]struct{}
-	clearedprinters            bool
-	networkadapters            map[int]struct{}
-	removednetworkadapters     map[int]struct{}
-	clearednetworkadapters     bool
-	deployments                map[int]struct{}
-	removeddeployments         map[int]struct{}
-	cleareddeployments         bool
-	updates                    map[int]struct{}
-	removedupdates             map[int]struct{}
-	clearedupdates             bool
-	tags                       map[int]struct{}
-	removedtags                map[int]struct{}
-	clearedtags                bool
-	metadata                   map[int]struct{}
-	removedmetadata            map[int]struct{}
-	clearedmetadata            bool
-	wingetcfgexclusions        map[int]struct{}
-	removedwingetcfgexclusions map[int]struct{}
-	clearedwingetcfgexclusions bool
-	memoryslots                map[int]struct{}
-	removedmemoryslots         map[int]struct{}
-	clearedmemoryslots         bool
-	release                    *int
-	clearedrelease             bool
-	profileissue               map[int]struct{}
-	removedprofileissue        map[int]struct{}
-	clearedprofileissue        bool
-	site                       map[int]struct{}
-	removedsite                map[int]struct{}
-	clearedsite                bool
-	physicaldisks              map[int]struct{}
-	removedphysicaldisks       map[int]struct{}
-	clearedphysicaldisks       bool
-	netbird                    *int
-	clearednetbird             bool
-	done                       bool
-	oldValue                   func(context.Context) (*Agent, error)
-	predicates                 []predicate.Agent
+	op                           Op
+	typ                          string
+	id                           *string
+	os                           *string
+	hostname                     *string
+	ip                           *string
+	mac                          *string
+	first_contact                *time.Time
+	last_contact                 *time.Time
+	vnc                          *string
+	notes                        *string
+	update_task_status           *string
+	update_task_description      *string
+	update_task_result           *string
+	update_task_execution        *time.Time
+	update_task_version          *string
+	vnc_proxy_port               *string
+	sftp_port                    *string
+	agent_status                 *agent.AgentStatus
+	certificate_ready            *bool
+	restart_required             *bool
+	is_remote                    *bool
+	debug_mode                   *bool
+	sftp_service                 *bool
+	remote_assistance            *bool
+	settings_modified            *time.Time
+	description                  *string
+	nickname                     *string
+	endpoint_type                *agent.EndpointType
+	has_rustdesk                 *bool
+	is_wayland                   *bool
+	is_flatpak_rustdesk          *bool
+	wan                          *string
+	clearedFields                map[string]struct{}
+	computer                     *int
+	clearedcomputer              bool
+	operatingsystem              *int
+	clearedoperatingsystem       bool
+	systemupdate                 *int
+	clearedsystemupdate          bool
+	antivirus                    *int
+	clearedantivirus             bool
+	logicaldisks                 map[int]struct{}
+	removedlogicaldisks          map[int]struct{}
+	clearedlogicaldisks          bool
+	apps                         map[int]struct{}
+	removedapps                  map[int]struct{}
+	clearedapps                  bool
+	monitors                     map[int]struct{}
+	removedmonitors              map[int]struct{}
+	clearedmonitors              bool
+	shares                       map[int]struct{}
+	removedshares                map[int]struct{}
+	clearedshares                bool
+	printers                     map[int]struct{}
+	removedprinters              map[int]struct{}
+	clearedprinters              bool
+	networkadapters              map[int]struct{}
+	removednetworkadapters       map[int]struct{}
+	clearednetworkadapters       bool
+	deployments                  map[int]struct{}
+	removeddeployments           map[int]struct{}
+	cleareddeployments           bool
+	updates                      map[int]struct{}
+	removedupdates               map[int]struct{}
+	clearedupdates               bool
+	tags                         map[int]struct{}
+	removedtags                  map[int]struct{}
+	clearedtags                  bool
+	metadata                     map[int]struct{}
+	removedmetadata              map[int]struct{}
+	clearedmetadata              bool
+	wingetcfgexclusions          map[int]struct{}
+	removedwingetcfgexclusions   map[int]struct{}
+	clearedwingetcfgexclusions   bool
+	memoryslots                  map[int]struct{}
+	removedmemoryslots           map[int]struct{}
+	clearedmemoryslots           bool
+	release                      *int
+	clearedrelease               bool
+	profileissue                 map[int]struct{}
+	removedprofileissue          map[int]struct{}
+	clearedprofileissue          bool
+	site                         map[int]struct{}
+	removedsite                  map[int]struct{}
+	clearedsite                  bool
+	physicaldisks                map[int]struct{}
+	removedphysicaldisks         map[int]struct{}
+	clearedphysicaldisks         bool
+	netbird                      *int
+	clearednetbird               bool
+	self_service_packages        map[uuid.UUID]struct{}
+	removedself_service_packages map[uuid.UUID]struct{}
+	clearedself_service_packages bool
+	done                         bool
+	oldValue                     func(context.Context) (*Agent, error)
+	predicates                   []predicate.Agent
 }
 
 var _ ent.Mutation = (*AgentMutation)(nil)
@@ -2760,6 +2763,60 @@ func (m *AgentMutation) ResetNetbird() {
 	m.clearednetbird = false
 }
 
+// AddSelfServicePackageIDs adds the "self_service_packages" edge to the SelfServicePackage entity by ids.
+func (m *AgentMutation) AddSelfServicePackageIDs(ids ...uuid.UUID) {
+	if m.self_service_packages == nil {
+		m.self_service_packages = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.self_service_packages[ids[i]] = struct{}{}
+	}
+}
+
+// ClearSelfServicePackages clears the "self_service_packages" edge to the SelfServicePackage entity.
+func (m *AgentMutation) ClearSelfServicePackages() {
+	m.clearedself_service_packages = true
+}
+
+// SelfServicePackagesCleared reports if the "self_service_packages" edge to the SelfServicePackage entity was cleared.
+func (m *AgentMutation) SelfServicePackagesCleared() bool {
+	return m.clearedself_service_packages
+}
+
+// RemoveSelfServicePackageIDs removes the "self_service_packages" edge to the SelfServicePackage entity by IDs.
+func (m *AgentMutation) RemoveSelfServicePackageIDs(ids ...uuid.UUID) {
+	if m.removedself_service_packages == nil {
+		m.removedself_service_packages = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.self_service_packages, ids[i])
+		m.removedself_service_packages[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedSelfServicePackages returns the removed IDs of the "self_service_packages" edge to the SelfServicePackage entity.
+func (m *AgentMutation) RemovedSelfServicePackagesIDs() (ids []uuid.UUID) {
+	for id := range m.removedself_service_packages {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// SelfServicePackagesIDs returns the "self_service_packages" edge IDs in the mutation.
+func (m *AgentMutation) SelfServicePackagesIDs() (ids []uuid.UUID) {
+	for id := range m.self_service_packages {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetSelfServicePackages resets all changes to the "self_service_packages" edge.
+func (m *AgentMutation) ResetSelfServicePackages() {
+	m.self_service_packages = nil
+	m.clearedself_service_packages = false
+	m.removedself_service_packages = nil
+}
+
 // Where appends a list predicates to the AgentMutation builder.
 func (m *AgentMutation) Where(ps ...predicate.Agent) {
 	m.predicates = append(m.predicates, ps...)
@@ -3539,7 +3596,7 @@ func (m *AgentMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AgentMutation) AddedEdges() []string {
-	edges := make([]string, 0, 21)
+	edges := make([]string, 0, 22)
 	if m.computer != nil {
 		edges = append(edges, agent.EdgeComputer)
 	}
@@ -3602,6 +3659,9 @@ func (m *AgentMutation) AddedEdges() []string {
 	}
 	if m.netbird != nil {
 		edges = append(edges, agent.EdgeNetbird)
+	}
+	if m.self_service_packages != nil {
+		edges = append(edges, agent.EdgeSelfServicePackages)
 	}
 	return edges
 }
@@ -3724,13 +3784,19 @@ func (m *AgentMutation) AddedIDs(name string) []ent.Value {
 		if id := m.netbird; id != nil {
 			return []ent.Value{*id}
 		}
+	case agent.EdgeSelfServicePackages:
+		ids := make([]ent.Value, 0, len(m.self_service_packages))
+		for id := range m.self_service_packages {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AgentMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 21)
+	edges := make([]string, 0, 22)
 	if m.removedlogicaldisks != nil {
 		edges = append(edges, agent.EdgeLogicaldisks)
 	}
@@ -3775,6 +3841,9 @@ func (m *AgentMutation) RemovedEdges() []string {
 	}
 	if m.removedphysicaldisks != nil {
 		edges = append(edges, agent.EdgePhysicaldisks)
+	}
+	if m.removedself_service_packages != nil {
+		edges = append(edges, agent.EdgeSelfServicePackages)
 	}
 	return edges
 }
@@ -3873,13 +3942,19 @@ func (m *AgentMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case agent.EdgeSelfServicePackages:
+		ids := make([]ent.Value, 0, len(m.removedself_service_packages))
+		for id := range m.removedself_service_packages {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AgentMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 21)
+	edges := make([]string, 0, 22)
 	if m.clearedcomputer {
 		edges = append(edges, agent.EdgeComputer)
 	}
@@ -3943,6 +4018,9 @@ func (m *AgentMutation) ClearedEdges() []string {
 	if m.clearednetbird {
 		edges = append(edges, agent.EdgeNetbird)
 	}
+	if m.clearedself_service_packages {
+		edges = append(edges, agent.EdgeSelfServicePackages)
+	}
 	return edges
 }
 
@@ -3992,6 +4070,8 @@ func (m *AgentMutation) EdgeCleared(name string) bool {
 		return m.clearedphysicaldisks
 	case agent.EdgeNetbird:
 		return m.clearednetbird
+	case agent.EdgeSelfServicePackages:
+		return m.clearedself_service_packages
 	}
 	return false
 }
@@ -4088,6 +4168,9 @@ func (m *AgentMutation) ResetEdge(name string) error {
 		return nil
 	case agent.EdgeNetbird:
 		m.ResetNetbird()
+		return nil
+	case agent.EdgeSelfServicePackages:
+		m.ResetSelfServicePackages()
 		return nil
 	}
 	return fmt.Errorf("unknown Agent edge %s", name)

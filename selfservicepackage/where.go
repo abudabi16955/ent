@@ -982,7 +982,7 @@ func HasRecipients() predicate.SelfServicePackage {
 	return predicate.SelfServicePackage(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, RecipientsTable, RecipientsColumn),
+			sqlgraph.Edge(sqlgraph.M2M, false, RecipientsTable, RecipientsPrimaryKey...),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})

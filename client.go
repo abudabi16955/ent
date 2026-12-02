@@ -984,6 +984,22 @@ func (c *AgentClient) QueryNetbird(a *Agent) *NetbirdQuery {
 	return query
 }
 
+// QuerySelfServicePackages queries the self_service_packages edge of a Agent.
+func (c *AgentClient) QuerySelfServicePackages(a *Agent) *SelfServicePackageQuery {
+	query := (&SelfServicePackageClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := a.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(agent.Table, agent.FieldID, id),
+			sqlgraph.To(selfservicepackage.Table, selfservicepackage.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, agent.SelfServicePackagesTable, agent.SelfServicePackagesPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(a.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *AgentClient) Hooks() []Hook {
 	return c.hooks.Agent
@@ -4930,7 +4946,7 @@ func (c *SelfServicePackageClient) QueryRecipients(ssp *SelfServicePackage) *Age
 		step := sqlgraph.NewStep(
 			sqlgraph.From(selfservicepackage.Table, selfservicepackage.FieldID, id),
 			sqlgraph.To(agent.Table, agent.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, selfservicepackage.RecipientsTable, selfservicepackage.RecipientsColumn),
+			sqlgraph.Edge(sqlgraph.M2M, false, selfservicepackage.RecipientsTable, selfservicepackage.RecipientsPrimaryKey...),
 		)
 		fromV = sqlgraph.Neighbors(ssp.driver.Dialect(), step)
 		return fromV, nil

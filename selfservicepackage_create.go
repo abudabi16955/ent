@@ -499,10 +499,10 @@ func (sspc *SelfServicePackageCreate) createSpec() (*SelfServicePackage, *sqlgra
 	}
 	if nodes := sspc.mutation.RecipientsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   selfservicepackage.RecipientsTable,
-			Columns: []string{selfservicepackage.RecipientsColumn},
+			Columns: selfservicepackage.RecipientsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),

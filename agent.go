@@ -9,7 +9,6 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/google/uuid"
 	"github.com/open-uem/ent/agent"
 	"github.com/open-uem/ent/antivirus"
 	"github.com/open-uem/ent/computer"
@@ -86,10 +85,9 @@ type Agent struct {
 	Wan string `json:"wan,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AgentQuery when eager-loading is set.
-	Edges                           AgentEdges `json:"edges"`
-	release_agents                  *int
-	self_service_package_recipients *uuid.UUID
-	selectValues                    sql.SelectValues
+	Edges          AgentEdges `json:"edges"`
+	release_agents *int
+	selectValues   sql.SelectValues
 }
 
 // AgentEdges holds the relations/edges for other nodes in the graph.
@@ -136,9 +134,11 @@ type AgentEdges struct {
 	Physicaldisks []*PhysicalDisk `json:"physicaldisks,omitempty"`
 	// Netbird holds the value of the netbird edge.
 	Netbird *Netbird `json:"netbird,omitempty"`
+	// SelfServicePackages holds the value of the self_service_packages edge.
+	SelfServicePackages []*SelfServicePackage `json:"self_service_packages,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [21]bool
+	loadedTypes [22]bool
 }
 
 // ComputerOrErr returns the Computer value or an error if the edge
@@ -342,6 +342,15 @@ func (e AgentEdges) NetbirdOrErr() (*Netbird, error) {
 	return nil, &NotLoadedError{edge: "netbird"}
 }
 
+// SelfServicePackagesOrErr returns the SelfServicePackages value or an error if the edge
+// was not loaded in eager-loading.
+func (e AgentEdges) SelfServicePackagesOrErr() ([]*SelfServicePackage, error) {
+	if e.loadedTypes[21] {
+		return e.SelfServicePackages, nil
+	}
+	return nil, &NotLoadedError{edge: "self_service_packages"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Agent) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -355,8 +364,6 @@ func (*Agent) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullTime)
 		case agent.ForeignKeys[0]: // release_agents
 			values[i] = new(sql.NullInt64)
-		case agent.ForeignKeys[1]: // self_service_package_recipients
-			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -565,13 +572,6 @@ func (a *Agent) assignValues(columns []string, values []any) error {
 				a.release_agents = new(int)
 				*a.release_agents = int(value.Int64)
 			}
-		case agent.ForeignKeys[1]:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field self_service_package_recipients", values[i])
-			} else if value.Valid {
-				a.self_service_package_recipients = new(uuid.UUID)
-				*a.self_service_package_recipients = *value.S.(*uuid.UUID)
-			}
 		default:
 			a.selectValues.Set(columns[i], values[i])
 		}
@@ -688,6 +688,11 @@ func (a *Agent) QueryPhysicaldisks() *PhysicalDiskQuery {
 // QueryNetbird queries the "netbird" edge of the Agent entity.
 func (a *Agent) QueryNetbird() *NetbirdQuery {
 	return NewAgentClient(a.config).QueryNetbird(a)
+}
+
+// QuerySelfServicePackages queries the "self_service_packages" edge of the Agent entity.
+func (a *Agent) QuerySelfServicePackages() *SelfServicePackageQuery {
+	return NewAgentClient(a.config).QuerySelfServicePackages(a)
 }
 
 // Update returns a builder for updating this Agent.

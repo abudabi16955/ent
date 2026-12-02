@@ -608,10 +608,10 @@ func (sspu *SelfServicePackageUpdate) sqlSave(ctx context.Context) (n int, err e
 	}
 	if sspu.mutation.RecipientsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   selfservicepackage.RecipientsTable,
-			Columns: []string{selfservicepackage.RecipientsColumn},
+			Columns: selfservicepackage.RecipientsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),
@@ -621,10 +621,10 @@ func (sspu *SelfServicePackageUpdate) sqlSave(ctx context.Context) (n int, err e
 	}
 	if nodes := sspu.mutation.RemovedRecipientsIDs(); len(nodes) > 0 && !sspu.mutation.RecipientsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   selfservicepackage.RecipientsTable,
-			Columns: []string{selfservicepackage.RecipientsColumn},
+			Columns: selfservicepackage.RecipientsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),
@@ -637,10 +637,10 @@ func (sspu *SelfServicePackageUpdate) sqlSave(ctx context.Context) (n int, err e
 	}
 	if nodes := sspu.mutation.RecipientsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   selfservicepackage.RecipientsTable,
-			Columns: []string{selfservicepackage.RecipientsColumn},
+			Columns: selfservicepackage.RecipientsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),
@@ -1279,10 +1279,10 @@ func (sspuo *SelfServicePackageUpdateOne) sqlSave(ctx context.Context) (_node *S
 	}
 	if sspuo.mutation.RecipientsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   selfservicepackage.RecipientsTable,
-			Columns: []string{selfservicepackage.RecipientsColumn},
+			Columns: selfservicepackage.RecipientsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),
@@ -1292,10 +1292,10 @@ func (sspuo *SelfServicePackageUpdateOne) sqlSave(ctx context.Context) (_node *S
 	}
 	if nodes := sspuo.mutation.RemovedRecipientsIDs(); len(nodes) > 0 && !sspuo.mutation.RecipientsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   selfservicepackage.RecipientsTable,
-			Columns: []string{selfservicepackage.RecipientsColumn},
+			Columns: selfservicepackage.RecipientsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),
@@ -1308,10 +1308,10 @@ func (sspuo *SelfServicePackageUpdateOne) sqlSave(ctx context.Context) (_node *S
 	}
 	if nodes := sspuo.mutation.RecipientsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   selfservicepackage.RecipientsTable,
-			Columns: []string{selfservicepackage.RecipientsColumn},
+			Columns: selfservicepackage.RecipientsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),

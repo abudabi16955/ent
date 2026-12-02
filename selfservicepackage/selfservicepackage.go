@@ -70,13 +70,11 @@ const (
 	TasksInverseTable = "tasks"
 	// TasksColumn is the table column denoting the tasks relation/edge.
 	TasksColumn = "self_service_package_tasks"
-	// RecipientsTable is the table that holds the recipients relation/edge.
-	RecipientsTable = "agents"
+	// RecipientsTable is the table that holds the recipients relation/edge. The primary key declared below.
+	RecipientsTable = "self_service_package_recipients"
 	// RecipientsInverseTable is the table name for the Agent entity.
 	// It exists in this package in order to avoid circular dependency with the "agent" package.
 	RecipientsInverseTable = "agents"
-	// RecipientsColumn is the table column denoting the recipients relation/edge.
-	RecipientsColumn = "self_service_package_recipients"
 )
 
 // Columns holds all SQL columns for selfservicepackage fields.
@@ -104,6 +102,12 @@ var Columns = []string{
 var ForeignKeys = []string{
 	"tenant_packages",
 }
+
+var (
+	// RecipientsPrimaryKey and RecipientsColumn2 are the table columns denoting the
+	// primary key for the recipients relation (M2M).
+	RecipientsPrimaryKey = []string{"self_service_package_id", "agent_id"}
+)
 
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
@@ -343,6 +347,6 @@ func newRecipientsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(RecipientsInverseTable, AgentFieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, RecipientsTable, RecipientsColumn),
+		sqlgraph.Edge(sqlgraph.M2M, false, RecipientsTable, RecipientsPrimaryKey...),
 	)
 }
