@@ -943,7 +943,7 @@ var (
 	TasksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "name", Type: field.TypeString},
-		{Name: "type", Type: field.TypeEnum, Enums: []string{"winget_install", "winget_update", "winget_delete", "add_registry_key", "update_registry_key_default_value", "add_registry_key_value", "remove_registry_key", "remove_registry_key_value", "add_local_user", "remove_local_user", "add_unix_local_user", "modify_unix_local_user", "remove_unix_local_user", "add_macos_local_user", "remove_macos_local_user", "add_local_group", "remove_local_group", "add_unix_local_group", "remove_unix_local_group", "add_users_to_local_group", "remove_users_from_local_group", "msi_install", "msi_uninstall", "powershell_script", "unix_script", "flatpak_install", "flatpak_uninstall", "brew_formula_install", "brew_formula_upgrade", "brew_formula_uninstall", "brew_cask_install", "brew_cask_upgrade", "brew_cask_uninstall", "apt_install", "apt_update", "apt_remove", "apt_update_all", "apt_upgrade_os", "netbird_install", "netbird_uninstall", "netbird_register"}},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"winget_install", "winget_update", "winget_delete", "exe_install", "add_registry_key", "update_registry_key_default_value", "add_registry_key_value", "remove_registry_key", "remove_registry_key_value", "add_local_user", "remove_local_user", "add_unix_local_user", "modify_unix_local_user", "remove_unix_local_user", "add_macos_local_user", "remove_macos_local_user", "add_local_group", "remove_local_group", "add_unix_local_group", "remove_unix_local_group", "add_users_to_local_group", "remove_users_from_local_group", "msi_install", "msi_uninstall", "powershell_script", "unix_script", "flatpak_install", "flatpak_uninstall", "brew_formula_install", "brew_formula_upgrade", "brew_formula_uninstall", "brew_cask_install", "brew_cask_upgrade", "brew_cask_uninstall", "apt_install", "apt_update", "apt_remove", "apt_update_all", "apt_upgrade_os", "netbird_install", "netbird_uninstall", "netbird_register"}},
 		{Name: "package_id", Type: field.TypeString, Nullable: true, Default: ""},
 		{Name: "package_name", Type: field.TypeString, Nullable: true, Default: ""},
 		{Name: "package_latest", Type: field.TypeBool, Nullable: true, Default: false},
@@ -1252,6 +1252,31 @@ var (
 			},
 		},
 	}
+	// SelfServicePackageRecipientsColumns holds the columns for the "self_service_package_recipients" table.
+	SelfServicePackageRecipientsColumns = []*schema.Column{
+		{Name: "self_service_package_id", Type: field.TypeUUID},
+		{Name: "agent_id", Type: field.TypeString},
+	}
+	// SelfServicePackageRecipientsTable holds the schema information for the "self_service_package_recipients" table.
+	SelfServicePackageRecipientsTable = &schema.Table{
+		Name:       "self_service_package_recipients",
+		Columns:    SelfServicePackageRecipientsColumns,
+		PrimaryKey: []*schema.Column{SelfServicePackageRecipientsColumns[0], SelfServicePackageRecipientsColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "self_service_package_recipients_self_service_package_id",
+				Columns:    []*schema.Column{SelfServicePackageRecipientsColumns[0]},
+				RefColumns: []*schema.Column{SelfServicePackagesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "self_service_package_recipients_agent_id",
+				Columns:    []*schema.Column{SelfServicePackageRecipientsColumns[1]},
+				RefColumns: []*schema.Column{AgentsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// SiteAgentsColumns holds the columns for the "site_agents" table.
 	SiteAgentsColumns = []*schema.Column{
 		{Name: "site_id", Type: field.TypeInt},
@@ -1397,6 +1422,7 @@ var (
 		WingetConfigExclusionsTable,
 		AgentTagsTable,
 		ProfileTagsTable,
+		SelfServicePackageRecipientsTable,
 		SiteAgentsTable,
 		SiteProfilesTable,
 		TenantRustdeskTable,
@@ -1445,6 +1471,8 @@ func init() {
 	AgentTagsTable.ForeignKeys[1].RefTable = TagsTable
 	ProfileTagsTable.ForeignKeys[0].RefTable = ProfilesTable
 	ProfileTagsTable.ForeignKeys[1].RefTable = TagsTable
+	SelfServicePackageRecipientsTable.ForeignKeys[0].RefTable = SelfServicePackagesTable
+	SelfServicePackageRecipientsTable.ForeignKeys[1].RefTable = AgentsTable
 	SiteAgentsTable.ForeignKeys[0].RefTable = SitesTable
 	SiteAgentsTable.ForeignKeys[1].RefTable = AgentsTable
 	SiteProfilesTable.ForeignKeys[0].RefTable = SitesTable

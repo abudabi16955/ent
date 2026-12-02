@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 	"github.com/open-uem/ent/agent"
 	"github.com/open-uem/ent/antivirus"
 	"github.com/open-uem/ent/app"
@@ -28,6 +29,7 @@ import (
 	"github.com/open-uem/ent/printer"
 	"github.com/open-uem/ent/profileissue"
 	"github.com/open-uem/ent/release"
+	"github.com/open-uem/ent/selfservicepackage"
 	"github.com/open-uem/ent/share"
 	"github.com/open-uem/ent/site"
 	"github.com/open-uem/ent/systemupdate"
@@ -793,6 +795,21 @@ func (ac *AgentCreate) SetNetbird(n *Netbird) *AgentCreate {
 	return ac.SetNetbirdID(n.ID)
 }
 
+// AddSelfServicePackageIDs adds the "self_service_packages" edge to the SelfServicePackage entity by IDs.
+func (ac *AgentCreate) AddSelfServicePackageIDs(ids ...uuid.UUID) *AgentCreate {
+	ac.mutation.AddSelfServicePackageIDs(ids...)
+	return ac
+}
+
+// AddSelfServicePackages adds the "self_service_packages" edges to the SelfServicePackage entity.
+func (ac *AgentCreate) AddSelfServicePackages(s ...*SelfServicePackage) *AgentCreate {
+	ids := make([]uuid.UUID, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return ac.AddSelfServicePackageIDs(ids...)
+}
+
 // Mutation returns the AgentMutation object of the builder.
 func (ac *AgentCreate) Mutation() *AgentMutation {
 	return ac.mutation
@@ -1454,6 +1471,22 @@ func (ac *AgentCreate) createSpec() (*Agent, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(netbird.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := ac.mutation.SelfServicePackagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   agent.SelfServicePackagesTable,
+			Columns: agent.SelfServicePackagesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(selfservicepackage.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

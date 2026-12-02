@@ -20,6 +20,7 @@ func (SelfServicePackage) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("tenant", Tenant.Type).Ref("packages").Unique(),
 		edge.To("tasks", Task.Type).Annotations(entsql.Annotation{OnDelete: entsql.Restrict}),
+		edge.To("recipients", Agent.Type),
 	}
 }
 

@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/open-uem/ent/agent"
 	"github.com/open-uem/ent/predicate"
 	"github.com/open-uem/ent/selfservicepackage"
 	"github.com/open-uem/ent/task"
@@ -315,6 +316,21 @@ func (sspu *SelfServicePackageUpdate) AddTasks(t ...*Task) *SelfServicePackageUp
 	return sspu.AddTaskIDs(ids...)
 }
 
+// AddRecipientIDs adds the "recipients" edge to the Agent entity by IDs.
+func (sspu *SelfServicePackageUpdate) AddRecipientIDs(ids ...string) *SelfServicePackageUpdate {
+	sspu.mutation.AddRecipientIDs(ids...)
+	return sspu
+}
+
+// AddRecipients adds the "recipients" edges to the Agent entity.
+func (sspu *SelfServicePackageUpdate) AddRecipients(a ...*Agent) *SelfServicePackageUpdate {
+	ids := make([]string, len(a))
+	for i := range a {
+		ids[i] = a[i].ID
+	}
+	return sspu.AddRecipientIDs(ids...)
+}
+
 // Mutation returns the SelfServicePackageMutation object of the builder.
 func (sspu *SelfServicePackageUpdate) Mutation() *SelfServicePackageMutation {
 	return sspu.mutation
@@ -345,6 +361,27 @@ func (sspu *SelfServicePackageUpdate) RemoveTasks(t ...*Task) *SelfServicePackag
 		ids[i] = t[i].ID
 	}
 	return sspu.RemoveTaskIDs(ids...)
+}
+
+// ClearRecipients clears all "recipients" edges to the Agent entity.
+func (sspu *SelfServicePackageUpdate) ClearRecipients() *SelfServicePackageUpdate {
+	sspu.mutation.ClearRecipients()
+	return sspu
+}
+
+// RemoveRecipientIDs removes the "recipients" edge to Agent entities by IDs.
+func (sspu *SelfServicePackageUpdate) RemoveRecipientIDs(ids ...string) *SelfServicePackageUpdate {
+	sspu.mutation.RemoveRecipientIDs(ids...)
+	return sspu
+}
+
+// RemoveRecipients removes "recipients" edges to Agent entities.
+func (sspu *SelfServicePackageUpdate) RemoveRecipients(a ...*Agent) *SelfServicePackageUpdate {
+	ids := make([]string, len(a))
+	for i := range a {
+		ids[i] = a[i].ID
+	}
+	return sspu.RemoveRecipientIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -562,6 +599,51 @@ func (sspu *SelfServicePackageUpdate) sqlSave(ctx context.Context) (n int, err e
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if sspu.mutation.RecipientsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   selfservicepackage.RecipientsTable,
+			Columns: selfservicepackage.RecipientsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := sspu.mutation.RemovedRecipientsIDs(); len(nodes) > 0 && !sspu.mutation.RecipientsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   selfservicepackage.RecipientsTable,
+			Columns: selfservicepackage.RecipientsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := sspu.mutation.RecipientsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   selfservicepackage.RecipientsTable,
+			Columns: selfservicepackage.RecipientsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -875,6 +957,21 @@ func (sspuo *SelfServicePackageUpdateOne) AddTasks(t ...*Task) *SelfServicePacka
 	return sspuo.AddTaskIDs(ids...)
 }
 
+// AddRecipientIDs adds the "recipients" edge to the Agent entity by IDs.
+func (sspuo *SelfServicePackageUpdateOne) AddRecipientIDs(ids ...string) *SelfServicePackageUpdateOne {
+	sspuo.mutation.AddRecipientIDs(ids...)
+	return sspuo
+}
+
+// AddRecipients adds the "recipients" edges to the Agent entity.
+func (sspuo *SelfServicePackageUpdateOne) AddRecipients(a ...*Agent) *SelfServicePackageUpdateOne {
+	ids := make([]string, len(a))
+	for i := range a {
+		ids[i] = a[i].ID
+	}
+	return sspuo.AddRecipientIDs(ids...)
+}
+
 // Mutation returns the SelfServicePackageMutation object of the builder.
 func (sspuo *SelfServicePackageUpdateOne) Mutation() *SelfServicePackageMutation {
 	return sspuo.mutation
@@ -905,6 +1002,27 @@ func (sspuo *SelfServicePackageUpdateOne) RemoveTasks(t ...*Task) *SelfServicePa
 		ids[i] = t[i].ID
 	}
 	return sspuo.RemoveTaskIDs(ids...)
+}
+
+// ClearRecipients clears all "recipients" edges to the Agent entity.
+func (sspuo *SelfServicePackageUpdateOne) ClearRecipients() *SelfServicePackageUpdateOne {
+	sspuo.mutation.ClearRecipients()
+	return sspuo
+}
+
+// RemoveRecipientIDs removes the "recipients" edge to Agent entities by IDs.
+func (sspuo *SelfServicePackageUpdateOne) RemoveRecipientIDs(ids ...string) *SelfServicePackageUpdateOne {
+	sspuo.mutation.RemoveRecipientIDs(ids...)
+	return sspuo
+}
+
+// RemoveRecipients removes "recipients" edges to Agent entities.
+func (sspuo *SelfServicePackageUpdateOne) RemoveRecipients(a ...*Agent) *SelfServicePackageUpdateOne {
+	ids := make([]string, len(a))
+	for i := range a {
+		ids[i] = a[i].ID
+	}
+	return sspuo.RemoveRecipientIDs(ids...)
 }
 
 // Where appends a list predicates to the SelfServicePackageUpdate builder.
@@ -1152,6 +1270,51 @@ func (sspuo *SelfServicePackageUpdateOne) sqlSave(ctx context.Context) (_node *S
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if sspuo.mutation.RecipientsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   selfservicepackage.RecipientsTable,
+			Columns: selfservicepackage.RecipientsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := sspuo.mutation.RemovedRecipientsIDs(); len(nodes) > 0 && !sspuo.mutation.RecipientsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   selfservicepackage.RecipientsTable,
+			Columns: selfservicepackage.RecipientsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := sspuo.mutation.RecipientsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   selfservicepackage.RecipientsTable,
+			Columns: selfservicepackage.RecipientsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(agent.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

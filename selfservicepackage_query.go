@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/open-uem/ent/agent"
 	"github.com/open-uem/ent/predicate"
 	"github.com/open-uem/ent/selfservicepackage"
 	"github.com/open-uem/ent/task"
@@ -22,14 +23,15 @@ import (
 // SelfServicePackageQuery is the builder for querying SelfServicePackage entities.
 type SelfServicePackageQuery struct {
 	config
-	ctx        *QueryContext
-	order      []selfservicepackage.OrderOption
-	inters     []Interceptor
-	predicates []predicate.SelfServicePackage
-	withTenant *TenantQuery
-	withTasks  *TaskQuery
-	withFKs    bool
-	modifiers  []func(*sql.Selector)
+	ctx            *QueryContext
+	order          []selfservicepackage.OrderOption
+	inters         []Interceptor
+	predicates     []predicate.SelfServicePackage
+	withTenant     *TenantQuery
+	withTasks      *TaskQuery
+	withRecipients *AgentQuery
+	withFKs        bool
+	modifiers      []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -103,6 +105,28 @@ func (sspq *SelfServicePackageQuery) QueryTasks() *TaskQuery {
 			sqlgraph.From(selfservicepackage.Table, selfservicepackage.FieldID, selector),
 			sqlgraph.To(task.Table, task.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, selfservicepackage.TasksTable, selfservicepackage.TasksColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(sspq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryRecipients chains the current query on the "recipients" edge.
+func (sspq *SelfServicePackageQuery) QueryRecipients() *AgentQuery {
+	query := (&AgentClient{config: sspq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := sspq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := sspq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(selfservicepackage.Table, selfservicepackage.FieldID, selector),
+			sqlgraph.To(agent.Table, agent.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, false, selfservicepackage.RecipientsTable, selfservicepackage.RecipientsPrimaryKey...),
 		)
 		fromU = sqlgraph.SetNeighbors(sspq.driver.Dialect(), step)
 		return fromU, nil
@@ -297,13 +321,14 @@ func (sspq *SelfServicePackageQuery) Clone() *SelfServicePackageQuery {
 		return nil
 	}
 	return &SelfServicePackageQuery{
-		config:     sspq.config,
-		ctx:        sspq.ctx.Clone(),
-		order:      append([]selfservicepackage.OrderOption{}, sspq.order...),
-		inters:     append([]Interceptor{}, sspq.inters...),
-		predicates: append([]predicate.SelfServicePackage{}, sspq.predicates...),
-		withTenant: sspq.withTenant.Clone(),
-		withTasks:  sspq.withTasks.Clone(),
+		config:         sspq.config,
+		ctx:            sspq.ctx.Clone(),
+		order:          append([]selfservicepackage.OrderOption{}, sspq.order...),
+		inters:         append([]Interceptor{}, sspq.inters...),
+		predicates:     append([]predicate.SelfServicePackage{}, sspq.predicates...),
+		withTenant:     sspq.withTenant.Clone(),
+		withTasks:      sspq.withTasks.Clone(),
+		withRecipients: sspq.withRecipients.Clone(),
 		// clone intermediate query.
 		sql:       sspq.sql.Clone(),
 		path:      sspq.path,
@@ -330,6 +355,17 @@ func (sspq *SelfServicePackageQuery) WithTasks(opts ...func(*TaskQuery)) *SelfSe
 		opt(query)
 	}
 	sspq.withTasks = query
+	return sspq
+}
+
+// WithRecipients tells the query-builder to eager-load the nodes that are connected to
+// the "recipients" edge. The optional arguments are used to configure the query builder of the edge.
+func (sspq *SelfServicePackageQuery) WithRecipients(opts ...func(*AgentQuery)) *SelfServicePackageQuery {
+	query := (&AgentClient{config: sspq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	sspq.withRecipients = query
 	return sspq
 }
 
@@ -412,9 +448,10 @@ func (sspq *SelfServicePackageQuery) sqlAll(ctx context.Context, hooks ...queryH
 		nodes       = []*SelfServicePackage{}
 		withFKs     = sspq.withFKs
 		_spec       = sspq.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			sspq.withTenant != nil,
 			sspq.withTasks != nil,
+			sspq.withRecipients != nil,
 		}
 	)
 	if sspq.withTenant != nil {
@@ -454,6 +491,13 @@ func (sspq *SelfServicePackageQuery) sqlAll(ctx context.Context, hooks ...queryH
 		if err := sspq.loadTasks(ctx, query, nodes,
 			func(n *SelfServicePackage) { n.Edges.Tasks = []*Task{} },
 			func(n *SelfServicePackage, e *Task) { n.Edges.Tasks = append(n.Edges.Tasks, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := sspq.withRecipients; query != nil {
+		if err := sspq.loadRecipients(ctx, query, nodes,
+			func(n *SelfServicePackage) { n.Edges.Recipients = []*Agent{} },
+			func(n *SelfServicePackage, e *Agent) { n.Edges.Recipients = append(n.Edges.Recipients, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -520,6 +564,67 @@ func (sspq *SelfServicePackageQuery) loadTasks(ctx context.Context, query *TaskQ
 			return fmt.Errorf(`unexpected referenced foreign-key "self_service_package_tasks" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
+	}
+	return nil
+}
+func (sspq *SelfServicePackageQuery) loadRecipients(ctx context.Context, query *AgentQuery, nodes []*SelfServicePackage, init func(*SelfServicePackage), assign func(*SelfServicePackage, *Agent)) error {
+	edgeIDs := make([]driver.Value, len(nodes))
+	byID := make(map[uuid.UUID]*SelfServicePackage)
+	nids := make(map[string]map[*SelfServicePackage]struct{})
+	for i, node := range nodes {
+		edgeIDs[i] = node.ID
+		byID[node.ID] = node
+		if init != nil {
+			init(node)
+		}
+	}
+	query.Where(func(s *sql.Selector) {
+		joinT := sql.Table(selfservicepackage.RecipientsTable)
+		s.Join(joinT).On(s.C(agent.FieldID), joinT.C(selfservicepackage.RecipientsPrimaryKey[1]))
+		s.Where(sql.InValues(joinT.C(selfservicepackage.RecipientsPrimaryKey[0]), edgeIDs...))
+		columns := s.SelectedColumns()
+		s.Select(joinT.C(selfservicepackage.RecipientsPrimaryKey[0]))
+		s.AppendSelect(columns...)
+		s.SetDistinct(false)
+	})
+	if err := query.prepareQuery(ctx); err != nil {
+		return err
+	}
+	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
+		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
+			assign := spec.Assign
+			values := spec.ScanValues
+			spec.ScanValues = func(columns []string) ([]any, error) {
+				values, err := values(columns[1:])
+				if err != nil {
+					return nil, err
+				}
+				return append([]any{new(uuid.UUID)}, values...), nil
+			}
+			spec.Assign = func(columns []string, values []any) error {
+				outValue := *values[0].(*uuid.UUID)
+				inValue := values[1].(*sql.NullString).String
+				if nids[inValue] == nil {
+					nids[inValue] = map[*SelfServicePackage]struct{}{byID[outValue]: {}}
+					return assign(columns[1:], values[1:])
+				}
+				nids[inValue][byID[outValue]] = struct{}{}
+				return nil
+			}
+		})
+	})
+	neighbors, err := withInterceptors[[]*Agent](ctx, query, qr, query.inters)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected "recipients" node returned %v`, n.ID)
+		}
+		for kn := range nodes {
+			assign(kn, n)
+		}
 	}
 	return nil
 }
