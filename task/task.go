@@ -124,6 +124,12 @@ const (
 	FieldLocalGroupMembersToInclude = "local_group_members_to_include"
 	// FieldLocalGroupMembersToExclude holds the string denoting the local_group_members_to_exclude field in the database.
 	FieldLocalGroupMembersToExclude = "local_group_members_to_exclude"
+	// FieldExeDetectionName holds the string denoting the exe_detection_name field in the database.
+	FieldExeDetectionName = "exe_detection_name"
+	// FieldExeDetectionVersion holds the string denoting the exe_detection_version field in the database.
+	FieldExeDetectionVersion = "exe_detection_version"
+	// FieldExeSize holds the string denoting the exe_size field in the database.
+	FieldExeSize = "exe_size"
 	// FieldMsiProductid holds the string denoting the msi_productid field in the database.
 	FieldMsiProductid = "msi_productid"
 	// FieldMsiPath holds the string denoting the msi_path field in the database.
@@ -302,6 +308,9 @@ var Columns = []string{
 	FieldLocalGroupMembers,
 	FieldLocalGroupMembersToInclude,
 	FieldLocalGroupMembersToExclude,
+	FieldExeDetectionName,
+	FieldExeDetectionVersion,
+	FieldExeSize,
 	FieldMsiProductid,
 	FieldMsiPath,
 	FieldMsiArguments,
@@ -435,6 +444,12 @@ var (
 	DefaultLocalGroupMembersToInclude string
 	// DefaultLocalGroupMembersToExclude holds the default value on creation for the "local_group_members_to_exclude" field.
 	DefaultLocalGroupMembersToExclude string
+	// DefaultExeDetectionName holds the default value on creation for the "exe_detection_name" field.
+	DefaultExeDetectionName string
+	// DefaultExeDetectionVersion holds the default value on creation for the "exe_detection_version" field.
+	DefaultExeDetectionVersion string
+	// DefaultExeSize holds the default value on creation for the "exe_size" field.
+	DefaultExeSize int64
 	// DefaultMsiProductid holds the default value on creation for the "msi_productid" field.
 	DefaultMsiProductid string
 	// DefaultMsiPath holds the default value on creation for the "msi_path" field.
@@ -969,6 +984,21 @@ func ByLocalGroupMembersToInclude(opts ...sql.OrderTermOption) OrderOption {
 // ByLocalGroupMembersToExclude orders the results by the local_group_members_to_exclude field.
 func ByLocalGroupMembersToExclude(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLocalGroupMembersToExclude, opts...).ToFunc()
+}
+
+// ByExeDetectionName orders the results by the exe_detection_name field.
+func ByExeDetectionName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExeDetectionName, opts...).ToFunc()
+}
+
+// ByExeDetectionVersion orders the results by the exe_detection_version field.
+func ByExeDetectionVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExeDetectionVersion, opts...).ToFunc()
+}
+
+// ByExeSize orders the results by the exe_size field.
+func ByExeSize(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExeSize, opts...).ToFunc()
 }
 
 // ByMsiProductid orders the results by the msi_productid field.

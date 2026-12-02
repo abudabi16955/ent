@@ -997,6 +997,9 @@ var (
 		{Name: "local_group_members", Type: field.TypeString, Nullable: true, Default: ""},
 		{Name: "local_group_members_to_include", Type: field.TypeString, Nullable: true, Default: ""},
 		{Name: "local_group_members_to_exclude", Type: field.TypeString, Nullable: true, Default: ""},
+		{Name: "exe_detection_name", Type: field.TypeString, Nullable: true, Default: ""},
+		{Name: "exe_detection_version", Type: field.TypeString, Nullable: true, Default: ""},
+		{Name: "exe_size", Type: field.TypeInt64, Nullable: true, Default: 0},
 		{Name: "msi_productid", Type: field.TypeString, Nullable: true, Default: ""},
 		{Name: "msi_path", Type: field.TypeString, Nullable: true, Default: ""},
 		{Name: "msi_arguments", Type: field.TypeString, Nullable: true, Default: ""},
@@ -1048,13 +1051,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "tasks_profiles_tasks",
-				Columns:    []*schema.Column{TasksColumns[96]},
+				Columns:    []*schema.Column{TasksColumns[99]},
 				RefColumns: []*schema.Column{ProfilesColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "tasks_self_service_packages_tasks",
-				Columns:    []*schema.Column{TasksColumns[97]},
+				Columns:    []*schema.Column{TasksColumns[100]},
 				RefColumns: []*schema.Column{SelfServicePackagesColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
@@ -1063,7 +1066,7 @@ var (
 			{
 				Name:    "task_profile_tasks_self_service_package_tasks",
 				Unique:  true,
-				Columns: []*schema.Column{TasksColumns[96], TasksColumns[97]},
+				Columns: []*schema.Column{TasksColumns[99], TasksColumns[100]},
 			},
 		},
 	}

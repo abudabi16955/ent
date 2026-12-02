@@ -699,112 +699,124 @@ func init() {
 	taskDescLocalGroupMembersToExclude := taskFields[54].Descriptor()
 	// task.DefaultLocalGroupMembersToExclude holds the default value on creation for the local_group_members_to_exclude field.
 	task.DefaultLocalGroupMembersToExclude = taskDescLocalGroupMembersToExclude.Default.(string)
+	// taskDescExeDetectionName is the schema descriptor for exe_detection_name field.
+	taskDescExeDetectionName := taskFields[55].Descriptor()
+	// task.DefaultExeDetectionName holds the default value on creation for the exe_detection_name field.
+	task.DefaultExeDetectionName = taskDescExeDetectionName.Default.(string)
+	// taskDescExeDetectionVersion is the schema descriptor for exe_detection_version field.
+	taskDescExeDetectionVersion := taskFields[56].Descriptor()
+	// task.DefaultExeDetectionVersion holds the default value on creation for the exe_detection_version field.
+	task.DefaultExeDetectionVersion = taskDescExeDetectionVersion.Default.(string)
+	// taskDescExeSize is the schema descriptor for exe_size field.
+	taskDescExeSize := taskFields[57].Descriptor()
+	// task.DefaultExeSize holds the default value on creation for the exe_size field.
+	task.DefaultExeSize = taskDescExeSize.Default.(int64)
 	// taskDescMsiProductid is the schema descriptor for msi_productid field.
-	taskDescMsiProductid := taskFields[55].Descriptor()
+	taskDescMsiProductid := taskFields[58].Descriptor()
 	// task.DefaultMsiProductid holds the default value on creation for the msi_productid field.
 	task.DefaultMsiProductid = taskDescMsiProductid.Default.(string)
 	// taskDescMsiPath is the schema descriptor for msi_path field.
-	taskDescMsiPath := taskFields[56].Descriptor()
+	taskDescMsiPath := taskFields[59].Descriptor()
 	// task.DefaultMsiPath holds the default value on creation for the msi_path field.
 	task.DefaultMsiPath = taskDescMsiPath.Default.(string)
 	// taskDescMsiArguments is the schema descriptor for msi_arguments field.
-	taskDescMsiArguments := taskFields[57].Descriptor()
+	taskDescMsiArguments := taskFields[60].Descriptor()
 	// task.DefaultMsiArguments holds the default value on creation for the msi_arguments field.
 	task.DefaultMsiArguments = taskDescMsiArguments.Default.(string)
 	// taskDescMsiFileHash is the schema descriptor for msi_file_hash field.
-	taskDescMsiFileHash := taskFields[58].Descriptor()
+	taskDescMsiFileHash := taskFields[61].Descriptor()
 	// task.DefaultMsiFileHash holds the default value on creation for the msi_file_hash field.
 	task.DefaultMsiFileHash = taskDescMsiFileHash.Default.(string)
 	// taskDescMsiLogPath is the schema descriptor for msi_log_path field.
-	taskDescMsiLogPath := taskFields[60].Descriptor()
+	taskDescMsiLogPath := taskFields[63].Descriptor()
 	// task.DefaultMsiLogPath holds the default value on creation for the msi_log_path field.
 	task.DefaultMsiLogPath = taskDescMsiLogPath.Default.(string)
 	// taskDescScript is the schema descriptor for script field.
-	taskDescScript := taskFields[61].Descriptor()
+	taskDescScript := taskFields[64].Descriptor()
 	// task.DefaultScript holds the default value on creation for the script field.
 	task.DefaultScript = taskDescScript.Default.(string)
 	// taskDescScriptExecutable is the schema descriptor for script_executable field.
-	taskDescScriptExecutable := taskFields[62].Descriptor()
+	taskDescScriptExecutable := taskFields[65].Descriptor()
 	// task.DefaultScriptExecutable holds the default value on creation for the script_executable field.
 	task.DefaultScriptExecutable = taskDescScriptExecutable.Default.(string)
 	// taskDescScriptCreates is the schema descriptor for script_creates field.
-	taskDescScriptCreates := taskFields[63].Descriptor()
+	taskDescScriptCreates := taskFields[66].Descriptor()
 	// task.DefaultScriptCreates holds the default value on creation for the script_creates field.
 	task.DefaultScriptCreates = taskDescScriptCreates.Default.(string)
 	// taskDescPackageVersion is the schema descriptor for package_version field.
-	taskDescPackageVersion := taskFields[72].Descriptor()
+	taskDescPackageVersion := taskFields[75].Descriptor()
 	// task.DefaultPackageVersion holds the default value on creation for the package_version field.
 	task.DefaultPackageVersion = taskDescPackageVersion.Default.(string)
 	// taskDescAptAllowDowngrade is the schema descriptor for apt_allow_downgrade field.
-	taskDescAptAllowDowngrade := taskFields[73].Descriptor()
+	taskDescAptAllowDowngrade := taskFields[76].Descriptor()
 	// task.DefaultAptAllowDowngrade holds the default value on creation for the apt_allow_downgrade field.
 	task.DefaultAptAllowDowngrade = taskDescAptAllowDowngrade.Default.(bool)
 	// taskDescAptDeb is the schema descriptor for apt_deb field.
-	taskDescAptDeb := taskFields[74].Descriptor()
+	taskDescAptDeb := taskFields[77].Descriptor()
 	// task.DefaultAptDeb holds the default value on creation for the apt_deb field.
 	task.DefaultAptDeb = taskDescAptDeb.Default.(string)
 	// taskDescAptFailOnAutoremove is the schema descriptor for apt_fail_on_autoremove field.
-	taskDescAptFailOnAutoremove := taskFields[76].Descriptor()
+	taskDescAptFailOnAutoremove := taskFields[79].Descriptor()
 	// task.DefaultAptFailOnAutoremove holds the default value on creation for the apt_fail_on_autoremove field.
 	task.DefaultAptFailOnAutoremove = taskDescAptFailOnAutoremove.Default.(bool)
 	// taskDescAptForce is the schema descriptor for apt_force field.
-	taskDescAptForce := taskFields[77].Descriptor()
+	taskDescAptForce := taskFields[80].Descriptor()
 	// task.DefaultAptForce holds the default value on creation for the apt_force field.
 	task.DefaultAptForce = taskDescAptForce.Default.(bool)
 	// taskDescAptName is the schema descriptor for apt_name field.
-	taskDescAptName := taskFields[79].Descriptor()
+	taskDescAptName := taskFields[82].Descriptor()
 	// task.DefaultAptName holds the default value on creation for the apt_name field.
 	task.DefaultAptName = taskDescAptName.Default.(string)
 	// taskDescAptOnlyUpgrade is the schema descriptor for apt_only_upgrade field.
-	taskDescAptOnlyUpgrade := taskFields[80].Descriptor()
+	taskDescAptOnlyUpgrade := taskFields[83].Descriptor()
 	// task.DefaultAptOnlyUpgrade holds the default value on creation for the apt_only_upgrade field.
 	task.DefaultAptOnlyUpgrade = taskDescAptOnlyUpgrade.Default.(bool)
 	// taskDescAptPurge is the schema descriptor for apt_purge field.
-	taskDescAptPurge := taskFields[81].Descriptor()
+	taskDescAptPurge := taskFields[84].Descriptor()
 	// task.DefaultAptPurge holds the default value on creation for the apt_purge field.
 	task.DefaultAptPurge = taskDescAptPurge.Default.(bool)
 	// taskDescAptUpdateCache is the schema descriptor for apt_update_cache field.
-	taskDescAptUpdateCache := taskFields[82].Descriptor()
+	taskDescAptUpdateCache := taskFields[85].Descriptor()
 	// task.DefaultAptUpdateCache holds the default value on creation for the apt_update_cache field.
 	task.DefaultAptUpdateCache = taskDescAptUpdateCache.Default.(bool)
 	// taskDescVersion is the schema descriptor for version field.
-	taskDescVersion := taskFields[84].Descriptor()
+	taskDescVersion := taskFields[87].Descriptor()
 	// task.DefaultVersion holds the default value on creation for the version field.
 	task.DefaultVersion = taskDescVersion.Default.(int)
 	// taskDescNetbirdGroups is the schema descriptor for netbird_groups field.
-	taskDescNetbirdGroups := taskFields[86].Descriptor()
+	taskDescNetbirdGroups := taskFields[89].Descriptor()
 	// task.DefaultNetbirdGroups holds the default value on creation for the netbird_groups field.
 	task.DefaultNetbirdGroups = taskDescNetbirdGroups.Default.(string)
 	// taskDescNetbirdAllowExtraDNSLabels is the schema descriptor for netbird_allow_extra_dns_labels field.
-	taskDescNetbirdAllowExtraDNSLabels := taskFields[87].Descriptor()
+	taskDescNetbirdAllowExtraDNSLabels := taskFields[90].Descriptor()
 	// task.DefaultNetbirdAllowExtraDNSLabels holds the default value on creation for the netbird_allow_extra_dns_labels field.
 	task.DefaultNetbirdAllowExtraDNSLabels = taskDescNetbirdAllowExtraDNSLabels.Default.(bool)
 	// taskDescIgnoreErrors is the schema descriptor for ignore_errors field.
-	taskDescIgnoreErrors := taskFields[88].Descriptor()
+	taskDescIgnoreErrors := taskFields[91].Descriptor()
 	// task.DefaultIgnoreErrors holds the default value on creation for the ignore_errors field.
 	task.DefaultIgnoreErrors = taskDescIgnoreErrors.Default.(bool)
 	// taskDescDisabled is the schema descriptor for disabled field.
-	taskDescDisabled := taskFields[89].Descriptor()
+	taskDescDisabled := taskFields[92].Descriptor()
 	// task.DefaultDisabled holds the default value on creation for the disabled field.
 	task.DefaultDisabled = taskDescDisabled.Default.(bool)
 	// taskDescOrder is the schema descriptor for order field.
-	taskDescOrder := taskFields[90].Descriptor()
+	taskDescOrder := taskFields[93].Descriptor()
 	// task.DefaultOrder holds the default value on creation for the order field.
 	task.DefaultOrder = taskDescOrder.Default.(int)
 	// taskDescPackageBranch is the schema descriptor for package_branch field.
-	taskDescPackageBranch := taskFields[91].Descriptor()
+	taskDescPackageBranch := taskFields[94].Descriptor()
 	// task.DefaultPackageBranch holds the default value on creation for the package_branch field.
 	task.DefaultPackageBranch = taskDescPackageBranch.Default.(string)
 	// taskDescPackageArch is the schema descriptor for package_arch field.
-	taskDescPackageArch := taskFields[92].Descriptor()
+	taskDescPackageArch := taskFields[95].Descriptor()
 	// task.DefaultPackageArch holds the default value on creation for the package_arch field.
 	task.DefaultPackageArch = taskDescPackageArch.Default.(string)
 	// taskDescPackageBrewType is the schema descriptor for package_brew_type field.
-	taskDescPackageBrewType := taskFields[93].Descriptor()
+	taskDescPackageBrewType := taskFields[96].Descriptor()
 	// task.DefaultPackageBrewType holds the default value on creation for the package_brew_type field.
 	task.DefaultPackageBrewType = taskDescPackageBrewType.Default.(string)
 	// taskDescTimeout is the schema descriptor for timeout field.
-	taskDescTimeout := taskFields[94].Descriptor()
+	taskDescTimeout := taskFields[97].Descriptor()
 	// task.DefaultTimeout holds the default value on creation for the timeout field.
 	task.DefaultTimeout = taskDescTimeout.Default.(int)
 	taskreportFields := schema.TaskReport{}.Fields()

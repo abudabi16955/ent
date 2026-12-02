@@ -320,6 +320,21 @@ func LocalGroupMembersToExclude(v string) predicate.Task {
 	return predicate.Task(sql.FieldEQ(FieldLocalGroupMembersToExclude, v))
 }
 
+// ExeDetectionName applies equality check predicate on the "exe_detection_name" field. It's identical to ExeDetectionNameEQ.
+func ExeDetectionName(v string) predicate.Task {
+	return predicate.Task(sql.FieldEQ(FieldExeDetectionName, v))
+}
+
+// ExeDetectionVersion applies equality check predicate on the "exe_detection_version" field. It's identical to ExeDetectionVersionEQ.
+func ExeDetectionVersion(v string) predicate.Task {
+	return predicate.Task(sql.FieldEQ(FieldExeDetectionVersion, v))
+}
+
+// ExeSize applies equality check predicate on the "exe_size" field. It's identical to ExeSizeEQ.
+func ExeSize(v int64) predicate.Task {
+	return predicate.Task(sql.FieldEQ(FieldExeSize, v))
+}
+
 // MsiProductid applies equality check predicate on the "msi_productid" field. It's identical to MsiProductidEQ.
 func MsiProductid(v string) predicate.Task {
 	return predicate.Task(sql.FieldEQ(FieldMsiProductid, v))
@@ -3578,6 +3593,206 @@ func LocalGroupMembersToExcludeEqualFold(v string) predicate.Task {
 // LocalGroupMembersToExcludeContainsFold applies the ContainsFold predicate on the "local_group_members_to_exclude" field.
 func LocalGroupMembersToExcludeContainsFold(v string) predicate.Task {
 	return predicate.Task(sql.FieldContainsFold(FieldLocalGroupMembersToExclude, v))
+}
+
+// ExeDetectionNameEQ applies the EQ predicate on the "exe_detection_name" field.
+func ExeDetectionNameEQ(v string) predicate.Task {
+	return predicate.Task(sql.FieldEQ(FieldExeDetectionName, v))
+}
+
+// ExeDetectionNameNEQ applies the NEQ predicate on the "exe_detection_name" field.
+func ExeDetectionNameNEQ(v string) predicate.Task {
+	return predicate.Task(sql.FieldNEQ(FieldExeDetectionName, v))
+}
+
+// ExeDetectionNameIn applies the In predicate on the "exe_detection_name" field.
+func ExeDetectionNameIn(vs ...string) predicate.Task {
+	return predicate.Task(sql.FieldIn(FieldExeDetectionName, vs...))
+}
+
+// ExeDetectionNameNotIn applies the NotIn predicate on the "exe_detection_name" field.
+func ExeDetectionNameNotIn(vs ...string) predicate.Task {
+	return predicate.Task(sql.FieldNotIn(FieldExeDetectionName, vs...))
+}
+
+// ExeDetectionNameGT applies the GT predicate on the "exe_detection_name" field.
+func ExeDetectionNameGT(v string) predicate.Task {
+	return predicate.Task(sql.FieldGT(FieldExeDetectionName, v))
+}
+
+// ExeDetectionNameGTE applies the GTE predicate on the "exe_detection_name" field.
+func ExeDetectionNameGTE(v string) predicate.Task {
+	return predicate.Task(sql.FieldGTE(FieldExeDetectionName, v))
+}
+
+// ExeDetectionNameLT applies the LT predicate on the "exe_detection_name" field.
+func ExeDetectionNameLT(v string) predicate.Task {
+	return predicate.Task(sql.FieldLT(FieldExeDetectionName, v))
+}
+
+// ExeDetectionNameLTE applies the LTE predicate on the "exe_detection_name" field.
+func ExeDetectionNameLTE(v string) predicate.Task {
+	return predicate.Task(sql.FieldLTE(FieldExeDetectionName, v))
+}
+
+// ExeDetectionNameContains applies the Contains predicate on the "exe_detection_name" field.
+func ExeDetectionNameContains(v string) predicate.Task {
+	return predicate.Task(sql.FieldContains(FieldExeDetectionName, v))
+}
+
+// ExeDetectionNameHasPrefix applies the HasPrefix predicate on the "exe_detection_name" field.
+func ExeDetectionNameHasPrefix(v string) predicate.Task {
+	return predicate.Task(sql.FieldHasPrefix(FieldExeDetectionName, v))
+}
+
+// ExeDetectionNameHasSuffix applies the HasSuffix predicate on the "exe_detection_name" field.
+func ExeDetectionNameHasSuffix(v string) predicate.Task {
+	return predicate.Task(sql.FieldHasSuffix(FieldExeDetectionName, v))
+}
+
+// ExeDetectionNameIsNil applies the IsNil predicate on the "exe_detection_name" field.
+func ExeDetectionNameIsNil() predicate.Task {
+	return predicate.Task(sql.FieldIsNull(FieldExeDetectionName))
+}
+
+// ExeDetectionNameNotNil applies the NotNil predicate on the "exe_detection_name" field.
+func ExeDetectionNameNotNil() predicate.Task {
+	return predicate.Task(sql.FieldNotNull(FieldExeDetectionName))
+}
+
+// ExeDetectionNameEqualFold applies the EqualFold predicate on the "exe_detection_name" field.
+func ExeDetectionNameEqualFold(v string) predicate.Task {
+	return predicate.Task(sql.FieldEqualFold(FieldExeDetectionName, v))
+}
+
+// ExeDetectionNameContainsFold applies the ContainsFold predicate on the "exe_detection_name" field.
+func ExeDetectionNameContainsFold(v string) predicate.Task {
+	return predicate.Task(sql.FieldContainsFold(FieldExeDetectionName, v))
+}
+
+// ExeDetectionVersionEQ applies the EQ predicate on the "exe_detection_version" field.
+func ExeDetectionVersionEQ(v string) predicate.Task {
+	return predicate.Task(sql.FieldEQ(FieldExeDetectionVersion, v))
+}
+
+// ExeDetectionVersionNEQ applies the NEQ predicate on the "exe_detection_version" field.
+func ExeDetectionVersionNEQ(v string) predicate.Task {
+	return predicate.Task(sql.FieldNEQ(FieldExeDetectionVersion, v))
+}
+
+// ExeDetectionVersionIn applies the In predicate on the "exe_detection_version" field.
+func ExeDetectionVersionIn(vs ...string) predicate.Task {
+	return predicate.Task(sql.FieldIn(FieldExeDetectionVersion, vs...))
+}
+
+// ExeDetectionVersionNotIn applies the NotIn predicate on the "exe_detection_version" field.
+func ExeDetectionVersionNotIn(vs ...string) predicate.Task {
+	return predicate.Task(sql.FieldNotIn(FieldExeDetectionVersion, vs...))
+}
+
+// ExeDetectionVersionGT applies the GT predicate on the "exe_detection_version" field.
+func ExeDetectionVersionGT(v string) predicate.Task {
+	return predicate.Task(sql.FieldGT(FieldExeDetectionVersion, v))
+}
+
+// ExeDetectionVersionGTE applies the GTE predicate on the "exe_detection_version" field.
+func ExeDetectionVersionGTE(v string) predicate.Task {
+	return predicate.Task(sql.FieldGTE(FieldExeDetectionVersion, v))
+}
+
+// ExeDetectionVersionLT applies the LT predicate on the "exe_detection_version" field.
+func ExeDetectionVersionLT(v string) predicate.Task {
+	return predicate.Task(sql.FieldLT(FieldExeDetectionVersion, v))
+}
+
+// ExeDetectionVersionLTE applies the LTE predicate on the "exe_detection_version" field.
+func ExeDetectionVersionLTE(v string) predicate.Task {
+	return predicate.Task(sql.FieldLTE(FieldExeDetectionVersion, v))
+}
+
+// ExeDetectionVersionContains applies the Contains predicate on the "exe_detection_version" field.
+func ExeDetectionVersionContains(v string) predicate.Task {
+	return predicate.Task(sql.FieldContains(FieldExeDetectionVersion, v))
+}
+
+// ExeDetectionVersionHasPrefix applies the HasPrefix predicate on the "exe_detection_version" field.
+func ExeDetectionVersionHasPrefix(v string) predicate.Task {
+	return predicate.Task(sql.FieldHasPrefix(FieldExeDetectionVersion, v))
+}
+
+// ExeDetectionVersionHasSuffix applies the HasSuffix predicate on the "exe_detection_version" field.
+func ExeDetectionVersionHasSuffix(v string) predicate.Task {
+	return predicate.Task(sql.FieldHasSuffix(FieldExeDetectionVersion, v))
+}
+
+// ExeDetectionVersionIsNil applies the IsNil predicate on the "exe_detection_version" field.
+func ExeDetectionVersionIsNil() predicate.Task {
+	return predicate.Task(sql.FieldIsNull(FieldExeDetectionVersion))
+}
+
+// ExeDetectionVersionNotNil applies the NotNil predicate on the "exe_detection_version" field.
+func ExeDetectionVersionNotNil() predicate.Task {
+	return predicate.Task(sql.FieldNotNull(FieldExeDetectionVersion))
+}
+
+// ExeDetectionVersionEqualFold applies the EqualFold predicate on the "exe_detection_version" field.
+func ExeDetectionVersionEqualFold(v string) predicate.Task {
+	return predicate.Task(sql.FieldEqualFold(FieldExeDetectionVersion, v))
+}
+
+// ExeDetectionVersionContainsFold applies the ContainsFold predicate on the "exe_detection_version" field.
+func ExeDetectionVersionContainsFold(v string) predicate.Task {
+	return predicate.Task(sql.FieldContainsFold(FieldExeDetectionVersion, v))
+}
+
+// ExeSizeEQ applies the EQ predicate on the "exe_size" field.
+func ExeSizeEQ(v int64) predicate.Task {
+	return predicate.Task(sql.FieldEQ(FieldExeSize, v))
+}
+
+// ExeSizeNEQ applies the NEQ predicate on the "exe_size" field.
+func ExeSizeNEQ(v int64) predicate.Task {
+	return predicate.Task(sql.FieldNEQ(FieldExeSize, v))
+}
+
+// ExeSizeIn applies the In predicate on the "exe_size" field.
+func ExeSizeIn(vs ...int64) predicate.Task {
+	return predicate.Task(sql.FieldIn(FieldExeSize, vs...))
+}
+
+// ExeSizeNotIn applies the NotIn predicate on the "exe_size" field.
+func ExeSizeNotIn(vs ...int64) predicate.Task {
+	return predicate.Task(sql.FieldNotIn(FieldExeSize, vs...))
+}
+
+// ExeSizeGT applies the GT predicate on the "exe_size" field.
+func ExeSizeGT(v int64) predicate.Task {
+	return predicate.Task(sql.FieldGT(FieldExeSize, v))
+}
+
+// ExeSizeGTE applies the GTE predicate on the "exe_size" field.
+func ExeSizeGTE(v int64) predicate.Task {
+	return predicate.Task(sql.FieldGTE(FieldExeSize, v))
+}
+
+// ExeSizeLT applies the LT predicate on the "exe_size" field.
+func ExeSizeLT(v int64) predicate.Task {
+	return predicate.Task(sql.FieldLT(FieldExeSize, v))
+}
+
+// ExeSizeLTE applies the LTE predicate on the "exe_size" field.
+func ExeSizeLTE(v int64) predicate.Task {
+	return predicate.Task(sql.FieldLTE(FieldExeSize, v))
+}
+
+// ExeSizeIsNil applies the IsNil predicate on the "exe_size" field.
+func ExeSizeIsNil() predicate.Task {
+	return predicate.Task(sql.FieldIsNull(FieldExeSize))
+}
+
+// ExeSizeNotNil applies the NotNil predicate on the "exe_size" field.
+func ExeSizeNotNil() predicate.Task {
+	return predicate.Task(sql.FieldNotNull(FieldExeSize))
 }
 
 // MsiProductidEQ applies the EQ predicate on the "msi_productid" field.

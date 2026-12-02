@@ -130,6 +130,12 @@ type Task struct {
 	LocalGroupMembersToInclude string `json:"local_group_members_to_include,omitempty"`
 	// LocalGroupMembersToExclude holds the value of the "local_group_members_to_exclude" field.
 	LocalGroupMembersToExclude string `json:"local_group_members_to_exclude,omitempty"`
+	// ExeDetectionName holds the value of the "exe_detection_name" field.
+	ExeDetectionName string `json:"exe_detection_name,omitempty"`
+	// ExeDetectionVersion holds the value of the "exe_detection_version" field.
+	ExeDetectionVersion string `json:"exe_detection_version,omitempty"`
+	// ExeSize holds the value of the "exe_size" field.
+	ExeSize int64 `json:"exe_size,omitempty"`
 	// MsiProductid holds the value of the "msi_productid" field.
 	MsiProductid string `json:"msi_productid,omitempty"`
 	// MsiPath holds the value of the "msi_path" field.
@@ -280,9 +286,9 @@ func (*Task) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case task.FieldPackageLatest, task.FieldRegistryHex, task.FieldRegistryForce, task.FieldLocalUserDisable, task.FieldLocalUserPasswordChangeNotAllowed, task.FieldLocalUserPasswordChangeRequired, task.FieldLocalUserPasswordNeverExpires, task.FieldLocalUserAppend, task.FieldLocalUserCreateHome, task.FieldLocalUserForce, task.FieldLocalUserGenerateSSHKey, task.FieldLocalUserMoveHome, task.FieldLocalUserNonunique, task.FieldLocalUserPasswordLock, task.FieldLocalUserSystem, task.FieldLocalGroupSystem, task.FieldLocalGroupForce, task.FieldBrewUpdate, task.FieldBrewUpgradeAll, task.FieldBrewGreedy, task.FieldAptAllowDowngrade, task.FieldAptFailOnAutoremove, task.FieldAptForce, task.FieldAptInstallRecommends, task.FieldAptOnlyUpgrade, task.FieldAptPurge, task.FieldAptUpdateCache, task.FieldNetbirdAllowExtraDNSLabels, task.FieldIgnoreErrors, task.FieldDisabled:
 			values[i] = new(sql.NullBool)
-		case task.FieldID, task.FieldVersion, task.FieldTenant, task.FieldOrder, task.FieldTimeout:
+		case task.FieldID, task.FieldExeSize, task.FieldVersion, task.FieldTenant, task.FieldOrder, task.FieldTimeout:
 			values[i] = new(sql.NullInt64)
-		case task.FieldName, task.FieldType, task.FieldPackageID, task.FieldPackageName, task.FieldRegistryKey, task.FieldRegistryKeyValueName, task.FieldRegistryKeyValueType, task.FieldRegistryKeyValueData, task.FieldLocalUserUsername, task.FieldLocalUserDescription, task.FieldLocalUserFullname, task.FieldLocalUserPassword, task.FieldLocalUserExpires, task.FieldLocalUserGroup, task.FieldLocalUserGroups, task.FieldLocalUserHome, task.FieldLocalUserPasswordExpireAccountDisable, task.FieldLocalUserPasswordExpireMax, task.FieldLocalUserPasswordExpireMin, task.FieldLocalUserPasswordExpireWarn, task.FieldLocalUserSeuser, task.FieldLocalUserShell, task.FieldLocalUserSkeleton, task.FieldLocalUserID, task.FieldLocalUserIDMax, task.FieldLocalUserIDMin, task.FieldLocalUserSSHKeyBits, task.FieldLocalUserSSHKeyComment, task.FieldLocalUserSSHKeyFile, task.FieldLocalUserSSHKeyPassphrase, task.FieldLocalUserSSHKeyType, task.FieldLocalUserUmask, task.FieldLocalGroupID, task.FieldLocalGroupName, task.FieldLocalGroupDescription, task.FieldLocalGroupMembers, task.FieldLocalGroupMembersToInclude, task.FieldLocalGroupMembersToExclude, task.FieldMsiProductid, task.FieldMsiPath, task.FieldMsiArguments, task.FieldMsiFileHash, task.FieldMsiFileHashAlg, task.FieldMsiLogPath, task.FieldScript, task.FieldScriptExecutable, task.FieldScriptCreates, task.FieldScriptRun, task.FieldAgentType, task.FieldBrewUpgradeOptions, task.FieldBrewInstallOptions, task.FieldPackageVersion, task.FieldAptDeb, task.FieldAptDpkgOptions, task.FieldAptName, task.FieldAptUpgradeType, task.FieldNetbirdGroups, task.FieldPackageBranch, task.FieldPackageArch, task.FieldPackageBrewType:
+		case task.FieldName, task.FieldType, task.FieldPackageID, task.FieldPackageName, task.FieldRegistryKey, task.FieldRegistryKeyValueName, task.FieldRegistryKeyValueType, task.FieldRegistryKeyValueData, task.FieldLocalUserUsername, task.FieldLocalUserDescription, task.FieldLocalUserFullname, task.FieldLocalUserPassword, task.FieldLocalUserExpires, task.FieldLocalUserGroup, task.FieldLocalUserGroups, task.FieldLocalUserHome, task.FieldLocalUserPasswordExpireAccountDisable, task.FieldLocalUserPasswordExpireMax, task.FieldLocalUserPasswordExpireMin, task.FieldLocalUserPasswordExpireWarn, task.FieldLocalUserSeuser, task.FieldLocalUserShell, task.FieldLocalUserSkeleton, task.FieldLocalUserID, task.FieldLocalUserIDMax, task.FieldLocalUserIDMin, task.FieldLocalUserSSHKeyBits, task.FieldLocalUserSSHKeyComment, task.FieldLocalUserSSHKeyFile, task.FieldLocalUserSSHKeyPassphrase, task.FieldLocalUserSSHKeyType, task.FieldLocalUserUmask, task.FieldLocalGroupID, task.FieldLocalGroupName, task.FieldLocalGroupDescription, task.FieldLocalGroupMembers, task.FieldLocalGroupMembersToInclude, task.FieldLocalGroupMembersToExclude, task.FieldExeDetectionName, task.FieldExeDetectionVersion, task.FieldMsiProductid, task.FieldMsiPath, task.FieldMsiArguments, task.FieldMsiFileHash, task.FieldMsiFileHashAlg, task.FieldMsiLogPath, task.FieldScript, task.FieldScriptExecutable, task.FieldScriptCreates, task.FieldScriptRun, task.FieldAgentType, task.FieldBrewUpgradeOptions, task.FieldBrewInstallOptions, task.FieldPackageVersion, task.FieldAptDeb, task.FieldAptDpkgOptions, task.FieldAptName, task.FieldAptUpgradeType, task.FieldNetbirdGroups, task.FieldPackageBranch, task.FieldPackageArch, task.FieldPackageBrewType:
 			values[i] = new(sql.NullString)
 		case task.FieldWhen:
 			values[i] = new(sql.NullTime)
@@ -640,6 +646,24 @@ func (t *Task) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field local_group_members_to_exclude", values[i])
 			} else if value.Valid {
 				t.LocalGroupMembersToExclude = value.String
+			}
+		case task.FieldExeDetectionName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field exe_detection_name", values[i])
+			} else if value.Valid {
+				t.ExeDetectionName = value.String
+			}
+		case task.FieldExeDetectionVersion:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field exe_detection_version", values[i])
+			} else if value.Valid {
+				t.ExeDetectionVersion = value.String
+			}
+		case task.FieldExeSize:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field exe_size", values[i])
+			} else if value.Valid {
+				t.ExeSize = value.Int64
 			}
 		case task.FieldMsiProductid:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -1115,6 +1139,15 @@ func (t *Task) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("local_group_members_to_exclude=")
 	builder.WriteString(t.LocalGroupMembersToExclude)
+	builder.WriteString(", ")
+	builder.WriteString("exe_detection_name=")
+	builder.WriteString(t.ExeDetectionName)
+	builder.WriteString(", ")
+	builder.WriteString("exe_detection_version=")
+	builder.WriteString(t.ExeDetectionVersion)
+	builder.WriteString(", ")
+	builder.WriteString("exe_size=")
+	builder.WriteString(fmt.Sprintf("%v", t.ExeSize))
 	builder.WriteString(", ")
 	builder.WriteString("msi_productid=")
 	builder.WriteString(t.MsiProductid)

@@ -34004,6 +34004,10 @@ type TaskMutation struct {
 	local_group_members                        *string
 	local_group_members_to_include             *string
 	local_group_members_to_exclude             *string
+	exe_detection_name                         *string
+	exe_detection_version                      *string
+	exe_size                                   *int64
+	addexe_size                                *int64
 	msi_productid                              *string
 	msi_path                                   *string
 	msi_arguments                              *string
@@ -36831,6 +36835,174 @@ func (m *TaskMutation) ResetLocalGroupMembersToExclude() {
 	delete(m.clearedFields, task.FieldLocalGroupMembersToExclude)
 }
 
+// SetExeDetectionName sets the "exe_detection_name" field.
+func (m *TaskMutation) SetExeDetectionName(s string) {
+	m.exe_detection_name = &s
+}
+
+// ExeDetectionName returns the value of the "exe_detection_name" field in the mutation.
+func (m *TaskMutation) ExeDetectionName() (r string, exists bool) {
+	v := m.exe_detection_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExeDetectionName returns the old "exe_detection_name" field's value of the Task entity.
+// If the Task object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskMutation) OldExeDetectionName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExeDetectionName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExeDetectionName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExeDetectionName: %w", err)
+	}
+	return oldValue.ExeDetectionName, nil
+}
+
+// ClearExeDetectionName clears the value of the "exe_detection_name" field.
+func (m *TaskMutation) ClearExeDetectionName() {
+	m.exe_detection_name = nil
+	m.clearedFields[task.FieldExeDetectionName] = struct{}{}
+}
+
+// ExeDetectionNameCleared returns if the "exe_detection_name" field was cleared in this mutation.
+func (m *TaskMutation) ExeDetectionNameCleared() bool {
+	_, ok := m.clearedFields[task.FieldExeDetectionName]
+	return ok
+}
+
+// ResetExeDetectionName resets all changes to the "exe_detection_name" field.
+func (m *TaskMutation) ResetExeDetectionName() {
+	m.exe_detection_name = nil
+	delete(m.clearedFields, task.FieldExeDetectionName)
+}
+
+// SetExeDetectionVersion sets the "exe_detection_version" field.
+func (m *TaskMutation) SetExeDetectionVersion(s string) {
+	m.exe_detection_version = &s
+}
+
+// ExeDetectionVersion returns the value of the "exe_detection_version" field in the mutation.
+func (m *TaskMutation) ExeDetectionVersion() (r string, exists bool) {
+	v := m.exe_detection_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExeDetectionVersion returns the old "exe_detection_version" field's value of the Task entity.
+// If the Task object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskMutation) OldExeDetectionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExeDetectionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExeDetectionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExeDetectionVersion: %w", err)
+	}
+	return oldValue.ExeDetectionVersion, nil
+}
+
+// ClearExeDetectionVersion clears the value of the "exe_detection_version" field.
+func (m *TaskMutation) ClearExeDetectionVersion() {
+	m.exe_detection_version = nil
+	m.clearedFields[task.FieldExeDetectionVersion] = struct{}{}
+}
+
+// ExeDetectionVersionCleared returns if the "exe_detection_version" field was cleared in this mutation.
+func (m *TaskMutation) ExeDetectionVersionCleared() bool {
+	_, ok := m.clearedFields[task.FieldExeDetectionVersion]
+	return ok
+}
+
+// ResetExeDetectionVersion resets all changes to the "exe_detection_version" field.
+func (m *TaskMutation) ResetExeDetectionVersion() {
+	m.exe_detection_version = nil
+	delete(m.clearedFields, task.FieldExeDetectionVersion)
+}
+
+// SetExeSize sets the "exe_size" field.
+func (m *TaskMutation) SetExeSize(i int64) {
+	m.exe_size = &i
+	m.addexe_size = nil
+}
+
+// ExeSize returns the value of the "exe_size" field in the mutation.
+func (m *TaskMutation) ExeSize() (r int64, exists bool) {
+	v := m.exe_size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExeSize returns the old "exe_size" field's value of the Task entity.
+// If the Task object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskMutation) OldExeSize(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExeSize is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExeSize requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExeSize: %w", err)
+	}
+	return oldValue.ExeSize, nil
+}
+
+// AddExeSize adds i to the "exe_size" field.
+func (m *TaskMutation) AddExeSize(i int64) {
+	if m.addexe_size != nil {
+		*m.addexe_size += i
+	} else {
+		m.addexe_size = &i
+	}
+}
+
+// AddedExeSize returns the value that was added to the "exe_size" field in this mutation.
+func (m *TaskMutation) AddedExeSize() (r int64, exists bool) {
+	v := m.addexe_size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearExeSize clears the value of the "exe_size" field.
+func (m *TaskMutation) ClearExeSize() {
+	m.exe_size = nil
+	m.addexe_size = nil
+	m.clearedFields[task.FieldExeSize] = struct{}{}
+}
+
+// ExeSizeCleared returns if the "exe_size" field was cleared in this mutation.
+func (m *TaskMutation) ExeSizeCleared() bool {
+	_, ok := m.clearedFields[task.FieldExeSize]
+	return ok
+}
+
+// ResetExeSize resets all changes to the "exe_size" field.
+func (m *TaskMutation) ResetExeSize() {
+	m.exe_size = nil
+	m.addexe_size = nil
+	delete(m.clearedFields, task.FieldExeSize)
+}
+
 // SetMsiProductid sets the "msi_productid" field.
 func (m *TaskMutation) SetMsiProductid(s string) {
 	m.msi_productid = &s
@@ -39082,7 +39254,7 @@ func (m *TaskMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TaskMutation) Fields() []string {
-	fields := make([]string, 0, 95)
+	fields := make([]string, 0, 98)
 	if m.name != nil {
 		fields = append(fields, task.FieldName)
 	}
@@ -39247,6 +39419,15 @@ func (m *TaskMutation) Fields() []string {
 	}
 	if m.local_group_members_to_exclude != nil {
 		fields = append(fields, task.FieldLocalGroupMembersToExclude)
+	}
+	if m.exe_detection_name != nil {
+		fields = append(fields, task.FieldExeDetectionName)
+	}
+	if m.exe_detection_version != nil {
+		fields = append(fields, task.FieldExeDetectionVersion)
+	}
+	if m.exe_size != nil {
+		fields = append(fields, task.FieldExeSize)
 	}
 	if m.msi_productid != nil {
 		fields = append(fields, task.FieldMsiProductid)
@@ -39486,6 +39667,12 @@ func (m *TaskMutation) Field(name string) (ent.Value, bool) {
 		return m.LocalGroupMembersToInclude()
 	case task.FieldLocalGroupMembersToExclude:
 		return m.LocalGroupMembersToExclude()
+	case task.FieldExeDetectionName:
+		return m.ExeDetectionName()
+	case task.FieldExeDetectionVersion:
+		return m.ExeDetectionVersion()
+	case task.FieldExeSize:
+		return m.ExeSize()
 	case task.FieldMsiProductid:
 		return m.MsiProductid()
 	case task.FieldMsiPath:
@@ -39685,6 +39872,12 @@ func (m *TaskMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldLocalGroupMembersToInclude(ctx)
 	case task.FieldLocalGroupMembersToExclude:
 		return m.OldLocalGroupMembersToExclude(ctx)
+	case task.FieldExeDetectionName:
+		return m.OldExeDetectionName(ctx)
+	case task.FieldExeDetectionVersion:
+		return m.OldExeDetectionVersion(ctx)
+	case task.FieldExeSize:
+		return m.OldExeSize(ctx)
 	case task.FieldMsiProductid:
 		return m.OldMsiProductid(ctx)
 	case task.FieldMsiPath:
@@ -40159,6 +40352,27 @@ func (m *TaskMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLocalGroupMembersToExclude(v)
 		return nil
+	case task.FieldExeDetectionName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExeDetectionName(v)
+		return nil
+	case task.FieldExeDetectionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExeDetectionVersion(v)
+		return nil
+	case task.FieldExeSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExeSize(v)
+		return nil
 	case task.FieldMsiProductid:
 		v, ok := value.(string)
 		if !ok {
@@ -40447,6 +40661,9 @@ func (m *TaskMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *TaskMutation) AddedFields() []string {
 	var fields []string
+	if m.addexe_size != nil {
+		fields = append(fields, task.FieldExeSize)
+	}
 	if m.addversion != nil {
 		fields = append(fields, task.FieldVersion)
 	}
@@ -40467,6 +40684,8 @@ func (m *TaskMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *TaskMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case task.FieldExeSize:
+		return m.AddedExeSize()
 	case task.FieldVersion:
 		return m.AddedVersion()
 	case task.FieldTenant:
@@ -40484,6 +40703,13 @@ func (m *TaskMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *TaskMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case task.FieldExeSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddExeSize(v)
+		return nil
 	case task.FieldVersion:
 		v, ok := value.(int)
 		if !ok {
@@ -40678,6 +40904,15 @@ func (m *TaskMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(task.FieldLocalGroupMembersToExclude) {
 		fields = append(fields, task.FieldLocalGroupMembersToExclude)
+	}
+	if m.FieldCleared(task.FieldExeDetectionName) {
+		fields = append(fields, task.FieldExeDetectionName)
+	}
+	if m.FieldCleared(task.FieldExeDetectionVersion) {
+		fields = append(fields, task.FieldExeDetectionVersion)
+	}
+	if m.FieldCleared(task.FieldExeSize) {
+		fields = append(fields, task.FieldExeSize)
 	}
 	if m.FieldCleared(task.FieldMsiProductid) {
 		fields = append(fields, task.FieldMsiProductid)
@@ -40969,6 +41204,15 @@ func (m *TaskMutation) ClearField(name string) error {
 	case task.FieldLocalGroupMembersToExclude:
 		m.ClearLocalGroupMembersToExclude()
 		return nil
+	case task.FieldExeDetectionName:
+		m.ClearExeDetectionName()
+		return nil
+	case task.FieldExeDetectionVersion:
+		m.ClearExeDetectionVersion()
+		return nil
+	case task.FieldExeSize:
+		m.ClearExeSize()
+		return nil
 	case task.FieldMsiProductid:
 		m.ClearMsiProductid()
 		return nil
@@ -41258,6 +41502,15 @@ func (m *TaskMutation) ResetField(name string) error {
 		return nil
 	case task.FieldLocalGroupMembersToExclude:
 		m.ResetLocalGroupMembersToExclude()
+		return nil
+	case task.FieldExeDetectionName:
+		m.ResetExeDetectionName()
+		return nil
+	case task.FieldExeDetectionVersion:
+		m.ResetExeDetectionVersion()
+		return nil
+	case task.FieldExeSize:
+		m.ResetExeSize()
 		return nil
 	case task.FieldMsiProductid:
 		m.ResetMsiProductid()
