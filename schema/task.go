@@ -114,6 +114,10 @@ func (Task) Fields() []ent.Field {
 		field.String("local_group_members").Optional().Default(""),
 		field.String("local_group_members_to_include").Optional().Default(""),
 		field.String("local_group_members_to_exclude").Optional().Default(""),
+		// Exact uninstall-registry identity and uploaded artifact size for EXE tasks.
+		field.String("exe_detection_name").Optional().Default(""),
+		field.String("exe_detection_version").Optional().Default(""),
+		field.Int64("exe_size").Optional().Default(0),
 		field.String("msi_productid").Optional().Default(""),
 		field.String("msi_path").Optional().Default(""),
 		field.String("msi_arguments").Optional().Default(""),

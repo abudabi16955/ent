@@ -781,6 +781,48 @@ func (tc *TaskCreate) SetNillableLocalGroupMembersToExclude(s *string) *TaskCrea
 	return tc
 }
 
+// SetExeDetectionName sets the "exe_detection_name" field.
+func (tc *TaskCreate) SetExeDetectionName(s string) *TaskCreate {
+	tc.mutation.SetExeDetectionName(s)
+	return tc
+}
+
+// SetNillableExeDetectionName sets the "exe_detection_name" field if the given value is not nil.
+func (tc *TaskCreate) SetNillableExeDetectionName(s *string) *TaskCreate {
+	if s != nil {
+		tc.SetExeDetectionName(*s)
+	}
+	return tc
+}
+
+// SetExeDetectionVersion sets the "exe_detection_version" field.
+func (tc *TaskCreate) SetExeDetectionVersion(s string) *TaskCreate {
+	tc.mutation.SetExeDetectionVersion(s)
+	return tc
+}
+
+// SetNillableExeDetectionVersion sets the "exe_detection_version" field if the given value is not nil.
+func (tc *TaskCreate) SetNillableExeDetectionVersion(s *string) *TaskCreate {
+	if s != nil {
+		tc.SetExeDetectionVersion(*s)
+	}
+	return tc
+}
+
+// SetExeSize sets the "exe_size" field.
+func (tc *TaskCreate) SetExeSize(i int64) *TaskCreate {
+	tc.mutation.SetExeSize(i)
+	return tc
+}
+
+// SetNillableExeSize sets the "exe_size" field if the given value is not nil.
+func (tc *TaskCreate) SetNillableExeSize(i *int64) *TaskCreate {
+	if i != nil {
+		tc.SetExeSize(*i)
+	}
+	return tc
+}
+
 // SetMsiProductid sets the "msi_productid" field.
 func (tc *TaskCreate) SetMsiProductid(s string) *TaskCreate {
 	tc.mutation.SetMsiProductid(s)
@@ -1576,6 +1618,18 @@ func (tc *TaskCreate) defaults() {
 		v := task.DefaultLocalGroupMembersToExclude
 		tc.mutation.SetLocalGroupMembersToExclude(v)
 	}
+	if _, ok := tc.mutation.ExeDetectionName(); !ok {
+		v := task.DefaultExeDetectionName
+		tc.mutation.SetExeDetectionName(v)
+	}
+	if _, ok := tc.mutation.ExeDetectionVersion(); !ok {
+		v := task.DefaultExeDetectionVersion
+		tc.mutation.SetExeDetectionVersion(v)
+	}
+	if _, ok := tc.mutation.ExeSize(); !ok {
+		v := task.DefaultExeSize
+		tc.mutation.SetExeSize(v)
+	}
 	if _, ok := tc.mutation.MsiProductid(); !ok {
 		v := task.DefaultMsiProductid
 		tc.mutation.SetMsiProductid(v)
@@ -1986,6 +2040,18 @@ func (tc *TaskCreate) createSpec() (*Task, *sqlgraph.CreateSpec) {
 	if value, ok := tc.mutation.LocalGroupMembersToExclude(); ok {
 		_spec.SetField(task.FieldLocalGroupMembersToExclude, field.TypeString, value)
 		_node.LocalGroupMembersToExclude = value
+	}
+	if value, ok := tc.mutation.ExeDetectionName(); ok {
+		_spec.SetField(task.FieldExeDetectionName, field.TypeString, value)
+		_node.ExeDetectionName = value
+	}
+	if value, ok := tc.mutation.ExeDetectionVersion(); ok {
+		_spec.SetField(task.FieldExeDetectionVersion, field.TypeString, value)
+		_node.ExeDetectionVersion = value
+	}
+	if value, ok := tc.mutation.ExeSize(); ok {
+		_spec.SetField(task.FieldExeSize, field.TypeInt64, value)
+		_node.ExeSize = value
 	}
 	if value, ok := tc.mutation.MsiProductid(); ok {
 		_spec.SetField(task.FieldMsiProductid, field.TypeString, value)
@@ -3240,6 +3306,66 @@ func (u *TaskUpsert) UpdateLocalGroupMembersToExclude() *TaskUpsert {
 // ClearLocalGroupMembersToExclude clears the value of the "local_group_members_to_exclude" field.
 func (u *TaskUpsert) ClearLocalGroupMembersToExclude() *TaskUpsert {
 	u.SetNull(task.FieldLocalGroupMembersToExclude)
+	return u
+}
+
+// SetExeDetectionName sets the "exe_detection_name" field.
+func (u *TaskUpsert) SetExeDetectionName(v string) *TaskUpsert {
+	u.Set(task.FieldExeDetectionName, v)
+	return u
+}
+
+// UpdateExeDetectionName sets the "exe_detection_name" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateExeDetectionName() *TaskUpsert {
+	u.SetExcluded(task.FieldExeDetectionName)
+	return u
+}
+
+// ClearExeDetectionName clears the value of the "exe_detection_name" field.
+func (u *TaskUpsert) ClearExeDetectionName() *TaskUpsert {
+	u.SetNull(task.FieldExeDetectionName)
+	return u
+}
+
+// SetExeDetectionVersion sets the "exe_detection_version" field.
+func (u *TaskUpsert) SetExeDetectionVersion(v string) *TaskUpsert {
+	u.Set(task.FieldExeDetectionVersion, v)
+	return u
+}
+
+// UpdateExeDetectionVersion sets the "exe_detection_version" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateExeDetectionVersion() *TaskUpsert {
+	u.SetExcluded(task.FieldExeDetectionVersion)
+	return u
+}
+
+// ClearExeDetectionVersion clears the value of the "exe_detection_version" field.
+func (u *TaskUpsert) ClearExeDetectionVersion() *TaskUpsert {
+	u.SetNull(task.FieldExeDetectionVersion)
+	return u
+}
+
+// SetExeSize sets the "exe_size" field.
+func (u *TaskUpsert) SetExeSize(v int64) *TaskUpsert {
+	u.Set(task.FieldExeSize, v)
+	return u
+}
+
+// UpdateExeSize sets the "exe_size" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateExeSize() *TaskUpsert {
+	u.SetExcluded(task.FieldExeSize)
+	return u
+}
+
+// AddExeSize adds v to the "exe_size" field.
+func (u *TaskUpsert) AddExeSize(v int64) *TaskUpsert {
+	u.Add(task.FieldExeSize, v)
+	return u
+}
+
+// ClearExeSize clears the value of the "exe_size" field.
+func (u *TaskUpsert) ClearExeSize() *TaskUpsert {
+	u.SetNull(task.FieldExeSize)
 	return u
 }
 
@@ -5159,6 +5285,76 @@ func (u *TaskUpsertOne) UpdateLocalGroupMembersToExclude() *TaskUpsertOne {
 func (u *TaskUpsertOne) ClearLocalGroupMembersToExclude() *TaskUpsertOne {
 	return u.Update(func(s *TaskUpsert) {
 		s.ClearLocalGroupMembersToExclude()
+	})
+}
+
+// SetExeDetectionName sets the "exe_detection_name" field.
+func (u *TaskUpsertOne) SetExeDetectionName(v string) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetExeDetectionName(v)
+	})
+}
+
+// UpdateExeDetectionName sets the "exe_detection_name" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateExeDetectionName() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateExeDetectionName()
+	})
+}
+
+// ClearExeDetectionName clears the value of the "exe_detection_name" field.
+func (u *TaskUpsertOne) ClearExeDetectionName() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearExeDetectionName()
+	})
+}
+
+// SetExeDetectionVersion sets the "exe_detection_version" field.
+func (u *TaskUpsertOne) SetExeDetectionVersion(v string) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetExeDetectionVersion(v)
+	})
+}
+
+// UpdateExeDetectionVersion sets the "exe_detection_version" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateExeDetectionVersion() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateExeDetectionVersion()
+	})
+}
+
+// ClearExeDetectionVersion clears the value of the "exe_detection_version" field.
+func (u *TaskUpsertOne) ClearExeDetectionVersion() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearExeDetectionVersion()
+	})
+}
+
+// SetExeSize sets the "exe_size" field.
+func (u *TaskUpsertOne) SetExeSize(v int64) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetExeSize(v)
+	})
+}
+
+// AddExeSize adds v to the "exe_size" field.
+func (u *TaskUpsertOne) AddExeSize(v int64) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddExeSize(v)
+	})
+}
+
+// UpdateExeSize sets the "exe_size" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateExeSize() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateExeSize()
+	})
+}
+
+// ClearExeSize clears the value of the "exe_size" field.
+func (u *TaskUpsertOne) ClearExeSize() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearExeSize()
 	})
 }
 
@@ -7365,6 +7561,76 @@ func (u *TaskUpsertBulk) UpdateLocalGroupMembersToExclude() *TaskUpsertBulk {
 func (u *TaskUpsertBulk) ClearLocalGroupMembersToExclude() *TaskUpsertBulk {
 	return u.Update(func(s *TaskUpsert) {
 		s.ClearLocalGroupMembersToExclude()
+	})
+}
+
+// SetExeDetectionName sets the "exe_detection_name" field.
+func (u *TaskUpsertBulk) SetExeDetectionName(v string) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetExeDetectionName(v)
+	})
+}
+
+// UpdateExeDetectionName sets the "exe_detection_name" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateExeDetectionName() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateExeDetectionName()
+	})
+}
+
+// ClearExeDetectionName clears the value of the "exe_detection_name" field.
+func (u *TaskUpsertBulk) ClearExeDetectionName() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearExeDetectionName()
+	})
+}
+
+// SetExeDetectionVersion sets the "exe_detection_version" field.
+func (u *TaskUpsertBulk) SetExeDetectionVersion(v string) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetExeDetectionVersion(v)
+	})
+}
+
+// UpdateExeDetectionVersion sets the "exe_detection_version" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateExeDetectionVersion() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateExeDetectionVersion()
+	})
+}
+
+// ClearExeDetectionVersion clears the value of the "exe_detection_version" field.
+func (u *TaskUpsertBulk) ClearExeDetectionVersion() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearExeDetectionVersion()
+	})
+}
+
+// SetExeSize sets the "exe_size" field.
+func (u *TaskUpsertBulk) SetExeSize(v int64) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetExeSize(v)
+	})
+}
+
+// AddExeSize adds v to the "exe_size" field.
+func (u *TaskUpsertBulk) AddExeSize(v int64) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddExeSize(v)
+	})
+}
+
+// UpdateExeSize sets the "exe_size" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateExeSize() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateExeSize()
+	})
+}
+
+// ClearExeSize clears the value of the "exe_size" field.
+func (u *TaskUpsertBulk) ClearExeSize() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearExeSize()
 	})
 }
 

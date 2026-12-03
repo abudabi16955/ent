@@ -1122,6 +1122,73 @@ func (tu *TaskUpdate) ClearLocalGroupMembersToExclude() *TaskUpdate {
 	return tu
 }
 
+// SetExeDetectionName sets the "exe_detection_name" field.
+func (tu *TaskUpdate) SetExeDetectionName(s string) *TaskUpdate {
+	tu.mutation.SetExeDetectionName(s)
+	return tu
+}
+
+// SetNillableExeDetectionName sets the "exe_detection_name" field if the given value is not nil.
+func (tu *TaskUpdate) SetNillableExeDetectionName(s *string) *TaskUpdate {
+	if s != nil {
+		tu.SetExeDetectionName(*s)
+	}
+	return tu
+}
+
+// ClearExeDetectionName clears the value of the "exe_detection_name" field.
+func (tu *TaskUpdate) ClearExeDetectionName() *TaskUpdate {
+	tu.mutation.ClearExeDetectionName()
+	return tu
+}
+
+// SetExeDetectionVersion sets the "exe_detection_version" field.
+func (tu *TaskUpdate) SetExeDetectionVersion(s string) *TaskUpdate {
+	tu.mutation.SetExeDetectionVersion(s)
+	return tu
+}
+
+// SetNillableExeDetectionVersion sets the "exe_detection_version" field if the given value is not nil.
+func (tu *TaskUpdate) SetNillableExeDetectionVersion(s *string) *TaskUpdate {
+	if s != nil {
+		tu.SetExeDetectionVersion(*s)
+	}
+	return tu
+}
+
+// ClearExeDetectionVersion clears the value of the "exe_detection_version" field.
+func (tu *TaskUpdate) ClearExeDetectionVersion() *TaskUpdate {
+	tu.mutation.ClearExeDetectionVersion()
+	return tu
+}
+
+// SetExeSize sets the "exe_size" field.
+func (tu *TaskUpdate) SetExeSize(i int64) *TaskUpdate {
+	tu.mutation.ResetExeSize()
+	tu.mutation.SetExeSize(i)
+	return tu
+}
+
+// SetNillableExeSize sets the "exe_size" field if the given value is not nil.
+func (tu *TaskUpdate) SetNillableExeSize(i *int64) *TaskUpdate {
+	if i != nil {
+		tu.SetExeSize(*i)
+	}
+	return tu
+}
+
+// AddExeSize adds i to the "exe_size" field.
+func (tu *TaskUpdate) AddExeSize(i int64) *TaskUpdate {
+	tu.mutation.AddExeSize(i)
+	return tu
+}
+
+// ClearExeSize clears the value of the "exe_size" field.
+func (tu *TaskUpdate) ClearExeSize() *TaskUpdate {
+	tu.mutation.ClearExeSize()
+	return tu
+}
+
 // SetMsiProductid sets the "msi_productid" field.
 func (tu *TaskUpdate) SetMsiProductid(s string) *TaskUpdate {
 	tu.mutation.SetMsiProductid(s)
@@ -2479,6 +2546,27 @@ func (tu *TaskUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if tu.mutation.LocalGroupMembersToExcludeCleared() {
 		_spec.ClearField(task.FieldLocalGroupMembersToExclude, field.TypeString)
+	}
+	if value, ok := tu.mutation.ExeDetectionName(); ok {
+		_spec.SetField(task.FieldExeDetectionName, field.TypeString, value)
+	}
+	if tu.mutation.ExeDetectionNameCleared() {
+		_spec.ClearField(task.FieldExeDetectionName, field.TypeString)
+	}
+	if value, ok := tu.mutation.ExeDetectionVersion(); ok {
+		_spec.SetField(task.FieldExeDetectionVersion, field.TypeString, value)
+	}
+	if tu.mutation.ExeDetectionVersionCleared() {
+		_spec.ClearField(task.FieldExeDetectionVersion, field.TypeString)
+	}
+	if value, ok := tu.mutation.ExeSize(); ok {
+		_spec.SetField(task.FieldExeSize, field.TypeInt64, value)
+	}
+	if value, ok := tu.mutation.AddedExeSize(); ok {
+		_spec.AddField(task.FieldExeSize, field.TypeInt64, value)
+	}
+	if tu.mutation.ExeSizeCleared() {
+		_spec.ClearField(task.FieldExeSize, field.TypeInt64)
 	}
 	if value, ok := tu.mutation.MsiProductid(); ok {
 		_spec.SetField(task.FieldMsiProductid, field.TypeString, value)
@@ -3987,6 +4075,73 @@ func (tuo *TaskUpdateOne) ClearLocalGroupMembersToExclude() *TaskUpdateOne {
 	return tuo
 }
 
+// SetExeDetectionName sets the "exe_detection_name" field.
+func (tuo *TaskUpdateOne) SetExeDetectionName(s string) *TaskUpdateOne {
+	tuo.mutation.SetExeDetectionName(s)
+	return tuo
+}
+
+// SetNillableExeDetectionName sets the "exe_detection_name" field if the given value is not nil.
+func (tuo *TaskUpdateOne) SetNillableExeDetectionName(s *string) *TaskUpdateOne {
+	if s != nil {
+		tuo.SetExeDetectionName(*s)
+	}
+	return tuo
+}
+
+// ClearExeDetectionName clears the value of the "exe_detection_name" field.
+func (tuo *TaskUpdateOne) ClearExeDetectionName() *TaskUpdateOne {
+	tuo.mutation.ClearExeDetectionName()
+	return tuo
+}
+
+// SetExeDetectionVersion sets the "exe_detection_version" field.
+func (tuo *TaskUpdateOne) SetExeDetectionVersion(s string) *TaskUpdateOne {
+	tuo.mutation.SetExeDetectionVersion(s)
+	return tuo
+}
+
+// SetNillableExeDetectionVersion sets the "exe_detection_version" field if the given value is not nil.
+func (tuo *TaskUpdateOne) SetNillableExeDetectionVersion(s *string) *TaskUpdateOne {
+	if s != nil {
+		tuo.SetExeDetectionVersion(*s)
+	}
+	return tuo
+}
+
+// ClearExeDetectionVersion clears the value of the "exe_detection_version" field.
+func (tuo *TaskUpdateOne) ClearExeDetectionVersion() *TaskUpdateOne {
+	tuo.mutation.ClearExeDetectionVersion()
+	return tuo
+}
+
+// SetExeSize sets the "exe_size" field.
+func (tuo *TaskUpdateOne) SetExeSize(i int64) *TaskUpdateOne {
+	tuo.mutation.ResetExeSize()
+	tuo.mutation.SetExeSize(i)
+	return tuo
+}
+
+// SetNillableExeSize sets the "exe_size" field if the given value is not nil.
+func (tuo *TaskUpdateOne) SetNillableExeSize(i *int64) *TaskUpdateOne {
+	if i != nil {
+		tuo.SetExeSize(*i)
+	}
+	return tuo
+}
+
+// AddExeSize adds i to the "exe_size" field.
+func (tuo *TaskUpdateOne) AddExeSize(i int64) *TaskUpdateOne {
+	tuo.mutation.AddExeSize(i)
+	return tuo
+}
+
+// ClearExeSize clears the value of the "exe_size" field.
+func (tuo *TaskUpdateOne) ClearExeSize() *TaskUpdateOne {
+	tuo.mutation.ClearExeSize()
+	return tuo
+}
+
 // SetMsiProductid sets the "msi_productid" field.
 func (tuo *TaskUpdateOne) SetMsiProductid(s string) *TaskUpdateOne {
 	tuo.mutation.SetMsiProductid(s)
@@ -5374,6 +5529,27 @@ func (tuo *TaskUpdateOne) sqlSave(ctx context.Context) (_node *Task, err error) 
 	}
 	if tuo.mutation.LocalGroupMembersToExcludeCleared() {
 		_spec.ClearField(task.FieldLocalGroupMembersToExclude, field.TypeString)
+	}
+	if value, ok := tuo.mutation.ExeDetectionName(); ok {
+		_spec.SetField(task.FieldExeDetectionName, field.TypeString, value)
+	}
+	if tuo.mutation.ExeDetectionNameCleared() {
+		_spec.ClearField(task.FieldExeDetectionName, field.TypeString)
+	}
+	if value, ok := tuo.mutation.ExeDetectionVersion(); ok {
+		_spec.SetField(task.FieldExeDetectionVersion, field.TypeString, value)
+	}
+	if tuo.mutation.ExeDetectionVersionCleared() {
+		_spec.ClearField(task.FieldExeDetectionVersion, field.TypeString)
+	}
+	if value, ok := tuo.mutation.ExeSize(); ok {
+		_spec.SetField(task.FieldExeSize, field.TypeInt64, value)
+	}
+	if value, ok := tuo.mutation.AddedExeSize(); ok {
+		_spec.AddField(task.FieldExeSize, field.TypeInt64, value)
+	}
+	if tuo.mutation.ExeSizeCleared() {
+		_spec.ClearField(task.FieldExeSize, field.TypeInt64)
 	}
 	if value, ok := tuo.mutation.MsiProductid(); ok {
 		_spec.SetField(task.FieldMsiProductid, field.TypeString, value)
