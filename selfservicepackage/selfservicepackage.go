@@ -42,6 +42,8 @@ const (
 	FieldIcon = "icon"
 	// FieldEnabled holds the string denoting the enabled field in the database.
 	FieldEnabled = "enabled"
+	// FieldSelfServiceAll holds the string denoting the self_service_all field in the database.
+	FieldSelfServiceAll = "self_service_all"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -93,6 +95,7 @@ var Columns = []string{
 	FieldSilentArgs,
 	FieldIcon,
 	FieldEnabled,
+	FieldSelfServiceAll,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }
@@ -131,6 +134,8 @@ var (
 	DefaultCategory string
 	// DefaultEnabled holds the default value on creation for the "enabled" field.
 	DefaultEnabled bool
+	// DefaultSelfServiceAll holds the default value on creation for the "self_service_all" field.
+	DefaultSelfServiceAll bool
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
@@ -283,6 +288,11 @@ func ByIcon(opts ...sql.OrderTermOption) OrderOption {
 // ByEnabled orders the results by the enabled field.
 func ByEnabled(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEnabled, opts...).ToFunc()
+}
+
+// BySelfServiceAll orders the results by the self_service_all field.
+func BySelfServiceAll(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSelfServiceAll, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

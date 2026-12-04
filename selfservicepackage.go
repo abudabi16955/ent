@@ -45,6 +45,8 @@ type SelfServicePackage struct {
 	Icon string `json:"icon,omitempty"`
 	// Enabled holds the value of the "enabled" field.
 	Enabled bool `json:"enabled,omitempty"`
+	// SelfServiceAll holds the value of the "self_service_all" field.
+	SelfServiceAll bool `json:"self_service_all,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -103,7 +105,7 @@ func (*SelfServicePackage) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case selfservicepackage.FieldEnabled:
+		case selfservicepackage.FieldEnabled, selfservicepackage.FieldSelfServiceAll:
 			values[i] = new(sql.NullBool)
 		case selfservicepackage.FieldName, selfservicepackage.FieldDescription, selfservicepackage.FieldCategory, selfservicepackage.FieldVersion, selfservicepackage.FieldPackageType, selfservicepackage.FieldSourceType, selfservicepackage.FieldSourceURL, selfservicepackage.FieldFilePath, selfservicepackage.FieldChecksumSha256, selfservicepackage.FieldExecutionContext, selfservicepackage.FieldSilentArgs, selfservicepackage.FieldIcon:
 			values[i] = new(sql.NullString)
@@ -211,6 +213,12 @@ func (ssp *SelfServicePackage) assignValues(columns []string, values []any) erro
 				return fmt.Errorf("unexpected type %T for field enabled", values[i])
 			} else if value.Valid {
 				ssp.Enabled = value.Bool
+			}
+		case selfservicepackage.FieldSelfServiceAll:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field self_service_all", values[i])
+			} else if value.Valid {
+				ssp.SelfServiceAll = value.Bool
 			}
 		case selfservicepackage.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -320,6 +328,9 @@ func (ssp *SelfServicePackage) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("enabled=")
 	builder.WriteString(fmt.Sprintf("%v", ssp.Enabled))
+	builder.WriteString(", ")
+	builder.WriteString("self_service_all=")
+	builder.WriteString(fmt.Sprintf("%v", ssp.SelfServiceAll))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(ssp.CreatedAt.Format(time.ANSIC))

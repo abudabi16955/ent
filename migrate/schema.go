@@ -674,6 +674,7 @@ var (
 		{Name: "silent_args", Type: field.TypeString, Nullable: true},
 		{Name: "icon", Type: field.TypeString, Nullable: true},
 		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "self_service_all", Type: field.TypeBool, Default: false},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "tenant_packages", Type: field.TypeInt, Nullable: true},
@@ -686,7 +687,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "self_service_packages_tenants_packages",
-				Columns:    []*schema.Column{SelfServicePackagesColumns[16]},
+				Columns:    []*schema.Column{SelfServicePackagesColumns[17]},
 				RefColumns: []*schema.Column{TenantsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},

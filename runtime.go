@@ -409,12 +409,16 @@ func init() {
 	selfservicepackageDescEnabled := selfservicepackageFields[13].Descriptor()
 	// selfservicepackage.DefaultEnabled holds the default value on creation for the enabled field.
 	selfservicepackage.DefaultEnabled = selfservicepackageDescEnabled.Default.(bool)
+	// selfservicepackageDescSelfServiceAll is the schema descriptor for self_service_all field.
+	selfservicepackageDescSelfServiceAll := selfservicepackageFields[14].Descriptor()
+	// selfservicepackage.DefaultSelfServiceAll holds the default value on creation for the self_service_all field.
+	selfservicepackage.DefaultSelfServiceAll = selfservicepackageDescSelfServiceAll.Default.(bool)
 	// selfservicepackageDescCreatedAt is the schema descriptor for created_at field.
-	selfservicepackageDescCreatedAt := selfservicepackageFields[14].Descriptor()
+	selfservicepackageDescCreatedAt := selfservicepackageFields[15].Descriptor()
 	// selfservicepackage.DefaultCreatedAt holds the default value on creation for the created_at field.
 	selfservicepackage.DefaultCreatedAt = selfservicepackageDescCreatedAt.Default.(func() time.Time)
 	// selfservicepackageDescUpdatedAt is the schema descriptor for updated_at field.
-	selfservicepackageDescUpdatedAt := selfservicepackageFields[15].Descriptor()
+	selfservicepackageDescUpdatedAt := selfservicepackageFields[16].Descriptor()
 	// selfservicepackage.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	selfservicepackage.DefaultUpdatedAt = selfservicepackageDescUpdatedAt.Default.(func() time.Time)
 	// selfservicepackage.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

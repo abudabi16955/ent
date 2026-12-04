@@ -262,6 +262,20 @@ func (sspu *SelfServicePackageUpdate) SetNillableEnabled(b *bool) *SelfServicePa
 	return sspu
 }
 
+// SetSelfServiceAll sets the "self_service_all" field.
+func (sspu *SelfServicePackageUpdate) SetSelfServiceAll(b bool) *SelfServicePackageUpdate {
+	sspu.mutation.SetSelfServiceAll(b)
+	return sspu
+}
+
+// SetNillableSelfServiceAll sets the "self_service_all" field if the given value is not nil.
+func (sspu *SelfServicePackageUpdate) SetNillableSelfServiceAll(b *bool) *SelfServicePackageUpdate {
+	if b != nil {
+		sspu.SetSelfServiceAll(*b)
+	}
+	return sspu
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (sspu *SelfServicePackageUpdate) SetCreatedAt(t time.Time) *SelfServicePackageUpdate {
 	sspu.mutation.SetCreatedAt(t)
@@ -525,6 +539,9 @@ func (sspu *SelfServicePackageUpdate) sqlSave(ctx context.Context) (n int, err e
 	}
 	if value, ok := sspu.mutation.Enabled(); ok {
 		_spec.SetField(selfservicepackage.FieldEnabled, field.TypeBool, value)
+	}
+	if value, ok := sspu.mutation.SelfServiceAll(); ok {
+		_spec.SetField(selfservicepackage.FieldSelfServiceAll, field.TypeBool, value)
 	}
 	if value, ok := sspu.mutation.CreatedAt(); ok {
 		_spec.SetField(selfservicepackage.FieldCreatedAt, field.TypeTime, value)
@@ -903,6 +920,20 @@ func (sspuo *SelfServicePackageUpdateOne) SetNillableEnabled(b *bool) *SelfServi
 	return sspuo
 }
 
+// SetSelfServiceAll sets the "self_service_all" field.
+func (sspuo *SelfServicePackageUpdateOne) SetSelfServiceAll(b bool) *SelfServicePackageUpdateOne {
+	sspuo.mutation.SetSelfServiceAll(b)
+	return sspuo
+}
+
+// SetNillableSelfServiceAll sets the "self_service_all" field if the given value is not nil.
+func (sspuo *SelfServicePackageUpdateOne) SetNillableSelfServiceAll(b *bool) *SelfServicePackageUpdateOne {
+	if b != nil {
+		sspuo.SetSelfServiceAll(*b)
+	}
+	return sspuo
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (sspuo *SelfServicePackageUpdateOne) SetCreatedAt(t time.Time) *SelfServicePackageUpdateOne {
 	sspuo.mutation.SetCreatedAt(t)
@@ -1196,6 +1227,9 @@ func (sspuo *SelfServicePackageUpdateOne) sqlSave(ctx context.Context) (_node *S
 	}
 	if value, ok := sspuo.mutation.Enabled(); ok {
 		_spec.SetField(selfservicepackage.FieldEnabled, field.TypeBool, value)
+	}
+	if value, ok := sspuo.mutation.SelfServiceAll(); ok {
+		_spec.SetField(selfservicepackage.FieldSelfServiceAll, field.TypeBool, value)
 	}
 	if value, ok := sspuo.mutation.CreatedAt(); ok {
 		_spec.SetField(selfservicepackage.FieldCreatedAt, field.TypeTime, value)
