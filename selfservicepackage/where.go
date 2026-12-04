@@ -106,6 +106,11 @@ func Enabled(v bool) predicate.SelfServicePackage {
 	return predicate.SelfServicePackage(sql.FieldEQ(FieldEnabled, v))
 }
 
+// SelfServiceAll applies equality check predicate on the "self_service_all" field. It's identical to SelfServiceAllEQ.
+func SelfServiceAll(v bool) predicate.SelfServicePackage {
+	return predicate.SelfServicePackage(sql.FieldEQ(FieldSelfServiceAll, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.SelfServicePackage {
 	return predicate.SelfServicePackage(sql.FieldEQ(FieldCreatedAt, v))
@@ -849,6 +854,16 @@ func EnabledEQ(v bool) predicate.SelfServicePackage {
 // EnabledNEQ applies the NEQ predicate on the "enabled" field.
 func EnabledNEQ(v bool) predicate.SelfServicePackage {
 	return predicate.SelfServicePackage(sql.FieldNEQ(FieldEnabled, v))
+}
+
+// SelfServiceAllEQ applies the EQ predicate on the "self_service_all" field.
+func SelfServiceAllEQ(v bool) predicate.SelfServicePackage {
+	return predicate.SelfServicePackage(sql.FieldEQ(FieldSelfServiceAll, v))
+}
+
+// SelfServiceAllNEQ applies the NEQ predicate on the "self_service_all" field.
+func SelfServiceAllNEQ(v bool) predicate.SelfServicePackage {
+	return predicate.SelfServicePackage(sql.FieldNEQ(FieldSelfServiceAll, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

@@ -23678,6 +23678,7 @@ type SelfServicePackageMutation struct {
 	silent_args       *string
 	icon              *string
 	enabled           *bool
+	self_service_all  *bool
 	created_at        *time.Time
 	updated_at        *time.Time
 	clearedFields     map[string]struct{}
@@ -24370,6 +24371,42 @@ func (m *SelfServicePackageMutation) ResetEnabled() {
 	m.enabled = nil
 }
 
+// SetSelfServiceAll sets the "self_service_all" field.
+func (m *SelfServicePackageMutation) SetSelfServiceAll(b bool) {
+	m.self_service_all = &b
+}
+
+// SelfServiceAll returns the value of the "self_service_all" field in the mutation.
+func (m *SelfServicePackageMutation) SelfServiceAll() (r bool, exists bool) {
+	v := m.self_service_all
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSelfServiceAll returns the old "self_service_all" field's value of the SelfServicePackage entity.
+// If the SelfServicePackage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SelfServicePackageMutation) OldSelfServiceAll(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSelfServiceAll is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSelfServiceAll requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSelfServiceAll: %w", err)
+	}
+	return oldValue.SelfServiceAll, nil
+}
+
+// ResetSelfServiceAll resets all changes to the "self_service_all" field.
+func (m *SelfServicePackageMutation) ResetSelfServiceAll() {
+	m.self_service_all = nil
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *SelfServicePackageMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -24623,7 +24660,7 @@ func (m *SelfServicePackageMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SelfServicePackageMutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 16)
 	if m.name != nil {
 		fields = append(fields, selfservicepackage.FieldName)
 	}
@@ -24662,6 +24699,9 @@ func (m *SelfServicePackageMutation) Fields() []string {
 	}
 	if m.enabled != nil {
 		fields = append(fields, selfservicepackage.FieldEnabled)
+	}
+	if m.self_service_all != nil {
+		fields = append(fields, selfservicepackage.FieldSelfServiceAll)
 	}
 	if m.created_at != nil {
 		fields = append(fields, selfservicepackage.FieldCreatedAt)
@@ -24703,6 +24743,8 @@ func (m *SelfServicePackageMutation) Field(name string) (ent.Value, bool) {
 		return m.Icon()
 	case selfservicepackage.FieldEnabled:
 		return m.Enabled()
+	case selfservicepackage.FieldSelfServiceAll:
+		return m.SelfServiceAll()
 	case selfservicepackage.FieldCreatedAt:
 		return m.CreatedAt()
 	case selfservicepackage.FieldUpdatedAt:
@@ -24742,6 +24784,8 @@ func (m *SelfServicePackageMutation) OldField(ctx context.Context, name string) 
 		return m.OldIcon(ctx)
 	case selfservicepackage.FieldEnabled:
 		return m.OldEnabled(ctx)
+	case selfservicepackage.FieldSelfServiceAll:
+		return m.OldSelfServiceAll(ctx)
 	case selfservicepackage.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case selfservicepackage.FieldUpdatedAt:
@@ -24845,6 +24889,13 @@ func (m *SelfServicePackageMutation) SetField(name string, value ent.Value) erro
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEnabled(v)
+		return nil
+	case selfservicepackage.FieldSelfServiceAll:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSelfServiceAll(v)
 		return nil
 	case selfservicepackage.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -24998,6 +25049,9 @@ func (m *SelfServicePackageMutation) ResetField(name string) error {
 		return nil
 	case selfservicepackage.FieldEnabled:
 		m.ResetEnabled()
+		return nil
+	case selfservicepackage.FieldSelfServiceAll:
+		m.ResetSelfServiceAll()
 		return nil
 	case selfservicepackage.FieldCreatedAt:
 		m.ResetCreatedAt()

@@ -177,6 +177,20 @@ func (sspc *SelfServicePackageCreate) SetNillableEnabled(b *bool) *SelfServicePa
 	return sspc
 }
 
+// SetSelfServiceAll sets the "self_service_all" field.
+func (sspc *SelfServicePackageCreate) SetSelfServiceAll(b bool) *SelfServicePackageCreate {
+	sspc.mutation.SetSelfServiceAll(b)
+	return sspc
+}
+
+// SetNillableSelfServiceAll sets the "self_service_all" field if the given value is not nil.
+func (sspc *SelfServicePackageCreate) SetNillableSelfServiceAll(b *bool) *SelfServicePackageCreate {
+	if b != nil {
+		sspc.SetSelfServiceAll(*b)
+	}
+	return sspc
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (sspc *SelfServicePackageCreate) SetCreatedAt(t time.Time) *SelfServicePackageCreate {
 	sspc.mutation.SetCreatedAt(t)
@@ -311,6 +325,10 @@ func (sspc *SelfServicePackageCreate) defaults() {
 		v := selfservicepackage.DefaultEnabled
 		sspc.mutation.SetEnabled(v)
 	}
+	if _, ok := sspc.mutation.SelfServiceAll(); !ok {
+		v := selfservicepackage.DefaultSelfServiceAll
+		sspc.mutation.SetSelfServiceAll(v)
+	}
 	if _, ok := sspc.mutation.CreatedAt(); !ok {
 		v := selfservicepackage.DefaultCreatedAt()
 		sspc.mutation.SetCreatedAt(v)
@@ -361,6 +379,9 @@ func (sspc *SelfServicePackageCreate) check() error {
 	}
 	if _, ok := sspc.mutation.Enabled(); !ok {
 		return &ValidationError{Name: "enabled", err: errors.New(`ent: missing required field "SelfServicePackage.enabled"`)}
+	}
+	if _, ok := sspc.mutation.SelfServiceAll(); !ok {
+		return &ValidationError{Name: "self_service_all", err: errors.New(`ent: missing required field "SelfServicePackage.self_service_all"`)}
 	}
 	if _, ok := sspc.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "SelfServicePackage.created_at"`)}
@@ -455,6 +476,10 @@ func (sspc *SelfServicePackageCreate) createSpec() (*SelfServicePackage, *sqlgra
 	if value, ok := sspc.mutation.Enabled(); ok {
 		_spec.SetField(selfservicepackage.FieldEnabled, field.TypeBool, value)
 		_node.Enabled = value
+	}
+	if value, ok := sspc.mutation.SelfServiceAll(); ok {
+		_spec.SetField(selfservicepackage.FieldSelfServiceAll, field.TypeBool, value)
+		_node.SelfServiceAll = value
 	}
 	if value, ok := sspc.mutation.CreatedAt(); ok {
 		_spec.SetField(selfservicepackage.FieldCreatedAt, field.TypeTime, value)
@@ -769,6 +794,18 @@ func (u *SelfServicePackageUpsert) UpdateEnabled() *SelfServicePackageUpsert {
 	return u
 }
 
+// SetSelfServiceAll sets the "self_service_all" field.
+func (u *SelfServicePackageUpsert) SetSelfServiceAll(v bool) *SelfServicePackageUpsert {
+	u.Set(selfservicepackage.FieldSelfServiceAll, v)
+	return u
+}
+
+// UpdateSelfServiceAll sets the "self_service_all" field to the value that was provided on create.
+func (u *SelfServicePackageUpsert) UpdateSelfServiceAll() *SelfServicePackageUpsert {
+	u.SetExcluded(selfservicepackage.FieldSelfServiceAll)
+	return u
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (u *SelfServicePackageUpsert) SetCreatedAt(v time.Time) *SelfServicePackageUpsert {
 	u.Set(selfservicepackage.FieldCreatedAt, v)
@@ -1076,6 +1113,20 @@ func (u *SelfServicePackageUpsertOne) SetEnabled(v bool) *SelfServicePackageUpse
 func (u *SelfServicePackageUpsertOne) UpdateEnabled() *SelfServicePackageUpsertOne {
 	return u.Update(func(s *SelfServicePackageUpsert) {
 		s.UpdateEnabled()
+	})
+}
+
+// SetSelfServiceAll sets the "self_service_all" field.
+func (u *SelfServicePackageUpsertOne) SetSelfServiceAll(v bool) *SelfServicePackageUpsertOne {
+	return u.Update(func(s *SelfServicePackageUpsert) {
+		s.SetSelfServiceAll(v)
+	})
+}
+
+// UpdateSelfServiceAll sets the "self_service_all" field to the value that was provided on create.
+func (u *SelfServicePackageUpsertOne) UpdateSelfServiceAll() *SelfServicePackageUpsertOne {
+	return u.Update(func(s *SelfServicePackageUpsert) {
+		s.UpdateSelfServiceAll()
 	})
 }
 
@@ -1557,6 +1608,20 @@ func (u *SelfServicePackageUpsertBulk) SetEnabled(v bool) *SelfServicePackageUps
 func (u *SelfServicePackageUpsertBulk) UpdateEnabled() *SelfServicePackageUpsertBulk {
 	return u.Update(func(s *SelfServicePackageUpsert) {
 		s.UpdateEnabled()
+	})
+}
+
+// SetSelfServiceAll sets the "self_service_all" field.
+func (u *SelfServicePackageUpsertBulk) SetSelfServiceAll(v bool) *SelfServicePackageUpsertBulk {
+	return u.Update(func(s *SelfServicePackageUpsert) {
+		s.SetSelfServiceAll(v)
+	})
+}
+
+// UpdateSelfServiceAll sets the "self_service_all" field to the value that was provided on create.
+func (u *SelfServicePackageUpsertBulk) UpdateSelfServiceAll() *SelfServicePackageUpsertBulk {
+	return u.Update(func(s *SelfServicePackageUpsert) {
+		s.UpdateSelfServiceAll()
 	})
 }
 

@@ -41,6 +41,7 @@ func (SelfServicePackage) Fields() []ent.Field {
 		field.String("silent_args").Optional(),
 		field.String("icon").Optional(),
 		field.Bool("enabled").Default(true),
+		field.Bool("self_service_all").Default(false),
 		field.Time("created_at").Default(time.Now),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
 	}
